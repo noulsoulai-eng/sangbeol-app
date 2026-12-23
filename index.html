@@ -11,6 +11,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f4f2ea,#15180f);--card:light-dark(#ffffff,#1f2418);--ink:light-dark(#1d2014,#ecefe2);--mute:light-dark(#62674f,#a7ad93);
 --line:light-dark(#dcd9c8,#353b2a);--olive:light-dark(#3f4a24,#2c3419);--olive2:light-dark(#566333,#3d4824);--sand:#d9c98f;
+--btn:light-dark(#3f4a24,#5f6d33);--btnInk:#f4f2ea;--pendbg:light-dark(#fff3cd,#3d3313);--pendink:light-dark(#8a6100,#f0c95a);--toast:light-dark(#1d2014,#eef0e4);--toastInk:light-dark(#f4f2ea,#1d2014);
 --plus:light-dark(#1f5fbf,#7fb0ff);--plusbg:light-dark(#e6eefb,#1b2a44);--minus:light-dark(#c0362c,#ff8a7f);--minusbg:light-dark(#fbe9e7,#47201c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -43,7 +44,7 @@ textarea{min-height:70px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
 .chip small{color:var(--mute);margin-left:4px}
-.chip.on{background:var(--olive);color:#f4f2ea;border-color:var(--olive)}
+.chip.on{background:var(--btn);color:var(--btnInk);border-color:var(--btn)}
 .chip.on small{color:#d9dcc8}
 .chip.plus.on{background:var(--plus);border-color:var(--plus);color:#fff}
 .chip.minus.on{background:var(--minus);border-color:var(--minus);color:#fff}
@@ -51,7 +52,7 @@ textarea{min-height:70px}
 .seg button{border:0;background:var(--card);padding:12px;min-height:48px;font-weight:600;font-size:16px}
 .seg button.on[data-t=plus]{background:var(--plus);color:#fff}
 .seg button.on[data-t=minus]{background:var(--minus);color:#fff}
-.btn{border:0;border-radius:12px;padding:12px 16px;min-height:48px;font-weight:700;background:var(--olive);color:#f4f2ea}
+.btn{border:0;border-radius:12px;padding:12px 16px;min-height:48px;font-weight:700;background:var(--btn);color:var(--btnInk)}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:600}
 .btn.danger{background:var(--minus);color:#fff}
 .btn.wide{width:100%;font-size:17px}
@@ -79,7 +80,7 @@ nav button{flex:1 1 0;min-width:0;position:relative;white-space:nowrap;border:0;
 nav button svg{width:24px;height:24px}
 nav button.on{color:var(--ink);font-weight:700}
 nav button.on svg{color:var(--olive2)}
-.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#1d2014;color:#f4f2ea;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 24px);z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--toast);color:var(--toastInk);border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 24px);z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .toast[hidden]{display:none}
 .toast button{border:0;background:transparent;color:var(--sand);font-weight:700;min-height:40px;padding:0 6px}
 .netbar{display:flex;gap:8px;align-items:center;justify-content:space-between;background:rgba(192,54,44,.9);color:#fff;border-radius:8px;padding:2px 4px 2px 10px;margin-top:8px;font-size:13px}
@@ -122,11 +123,11 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
 .added{font-size:14px;color:var(--mute);margin-top:10px}
 .badge{position:absolute;top:4px;left:calc(50% + 8px);background:var(--minus);color:#fff;border-radius:999px;font-size:11px;font-weight:700;min-width:18px;height:18px;line-height:18px;padding:0 5px;text-align:center}
 .st{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap;flex:none}
-.st.pending{background:#fff3cd;color:#8a6100}.st.approved{background:var(--plusbg);color:var(--plus)}.st.rejected{background:var(--minusbg);color:var(--minus)}
+.st.pending{background:var(--pendbg);color:var(--pendink)}.st.approved{background:var(--plusbg);color:var(--plus)}.st.rejected{background:var(--minusbg);color:var(--minus)}
 .big{font-size:40px;font-weight:800;line-height:1.1}
 .rq{display:flex;flex-direction:column;align-items:stretch;gap:8px}.rq>*{width:100%}.rq .acts{display:flex;gap:8px;flex-wrap:wrap}.rq .acts .btn{flex:1 1 120px}
 .selbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--card);border:1px solid var(--olive2);border-radius:12px;padding:8px 10px;margin-bottom:10px}
-.selbar .tagx{display:inline-flex;align-items:center;gap:4px;background:var(--olive);color:#f4f2ea;border:0;border-radius:999px;padding:4px 6px 4px 12px;font-size:14px;min-height:32px}
+.selbar .tagx{display:inline-flex;align-items:center;gap:4px;background:var(--btn);color:var(--btnInk);border:0;border-radius:999px;padding:4px 6px 4px 12px;font-size:14px;min-height:32px}
 .selbar .tagx span{font-size:16px;opacity:.8;padding:0 4px}
 .pgrp{margin-bottom:10px}
 .pgrp .gh{display:flex;justify-content:space-between;align-items:center;margin:8px 0 6px}
@@ -183,7 +184,9 @@ body{word-break:keep-all;overflow-wrap:break-word;-webkit-text-size-adjust:100%;
 header h1{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 header h1 span,header h1{flex:1 1 auto}
 .sum span{display:block;overflow:hidden;text-overflow:ellipsis}
-.item{flex-wrap:wrap}
+#memberList .item,#fbList .item{flex-wrap:wrap}
+.racts{display:flex;gap:2px;flex:none;align-items:center}
+@media(max-width:600px){.list .item>.tag{display:none}.list .item:has(>.tag.p){border-left:4px solid var(--plus)}.list .item:has(>.tag.m){border-left:4px solid var(--minus)}.racts .ed{min-width:44px;padding:0}.racts .ed span{display:none}.racts .ed::before{content:'✎';font-size:18px}.racts .x{min-width:40px}}
 .item .who{flex:1 1 150px;min-width:0}
 .item select.mini{flex:1 1 140px;max-width:100%;width:auto}
 .item>.btn{flex:0 1 auto}
@@ -244,6 +247,25 @@ details.icat>.chips{padding:2px 0 12px}
  .sum div{padding:6px 8px}.sum span{font-size:11px}
  nav button{font-size:11px}
 }
+
+/* 뼈대 화면 */
+#skel{display:none;padding:16px}
+#app.loading #skel{display:block}
+#app.loading main{display:none}
+.sk{background:var(--line);border-radius:12px;height:20px;margin:10px 0;opacity:.6;animation:skp 1.2s ease-in-out infinite}
+.sk.w40{width:40%}.sk.w30{width:30%;margin-top:24px}.sk.h48{height:48px}.sk.h64{height:64px}
+.sk-row{display:flex;gap:8px}.sk.chipk{height:44px;width:96px;border-radius:999px}
+@keyframes skp{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+/* 엄지 자리 기록 막대 (휴대폰, 준비됐을 때만) */
+#qbar{position:fixed;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:6;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.18);display:flex;gap:10px;align-items:center;padding:8px 8px 8px 14px}
+#qbar span{flex:1;font-size:14px;font-weight:600;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#qbar .btn{min-height:48px;padding:10px 18px;flex:none}
+body.qbar-on main{padding-bottom:84px}
+body.qbar-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+@media(min-width:900px){#qbar{display:none!important}}
+/* 손가락 크기 */
+@media(max-width:600px){.mini{min-height:44px;padding:8px 12px}.x{min-width:44px;min-height:44px}.chip{min-height:44px}input[type=checkbox]{width:22px;height:22px}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -283,7 +305,9 @@ details.icat>.chips{padding:2px 0 12px}
  </div>
 </section>
 
-<div id="app" hidden>
+<div id="app" hidden class="loading">
+<div id="skel" class="wrap" aria-label="불러오는 중" role="status"><div class="sk w40"></div><div class="sk h48"></div><div class="sk-row"><div class="sk chipk"></div><div class="sk chipk"></div><div class="sk chipk"></div></div><div class="sk-row"><div class="sk chipk"></div><div class="sk chipk"></div></div><div class="sk w30"></div><div class="sk h64"></div><div class="sk h64"></div><div class="sk h64"></div><p class="mute" style="text-align:center">기록을 불러오는 중이에요…</p></div>
+<div id="qbar" hidden><span id="qbarTxt"></span><button class="btn" type="button" id="qbarBtn">기록하기</button></div>
 <main class="wrap">
  <p class="card" id="roNote" hidden style="margin-top:0"></p>
  <section id="tab-add">
@@ -503,7 +527,7 @@ async function load(){
    if(me&&me.role==='admin')S.members=await run(sb.from('members').select('*').order('created_at'));
    S.requests=await run(sb.from('requests').select('*').order('created_at',{ascending:false}).limit(500));
    $('syncNote').textContent='PC와 휴대폰이 같은 기록을 봐요. '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+'에 새로 받았어요';
-   netState(true);
+   netState(true);$('app').classList.remove('loading');
   }catch(e){console.error(e);netState(false)}
   render();
  })();
@@ -583,6 +607,7 @@ function renderHeader(){
  document.querySelectorAll('nav [data-tab]').forEach(b=>{const t=b.dataset.tab;if(t==='add')return;b.hidden=sol?!(t==='me'||t==='set'):t==='me'?true:t==='req'?!isDuty():false});
  const pend=(S.requests||[]).filter(r=>r.status==='pending').length;const pm=isAdmin()?(S.members||[]).filter(m=>!m.approved&&!m.blocked).length:0;$('setBadge').hidden=!pm;$('setBadge').textContent=pm;$('reqBadge').hidden=!(isDuty()&&pend);$('reqBadge').textContent=pend;
  const sl=$('sN').nextElementSibling;
+ $('sumBox').hidden=sol;
  if(sol){$('utabs').hidden=true;$('newBtn').hidden=true;$('roNote').hidden=true;document.querySelector('nav [data-tab=add]').hidden=true;
   const mine=S.records.filter(r=>r.person_id===me.person_id),m=ym();let P=0,M=0,N=0;
   for(const r of mine){N+=r.type==='plus'?r.pts:-r.pts;if(r.date.startsWith(m)){if(r.type==='plus')P+=r.pts;else M+=r.pts}}
@@ -639,6 +664,7 @@ function renderAdd(){
  if(over)$('fHint').textContent=`이 항목은 ${it.pts}점까지예요.`;
  $('saveBtn').disabled=!(sel.size&&lab.trim()&&n>0&&!over);
  $('saveBtn').textContent=sel.size?`${sel.size}명에게 ${type==='plus'?'상점':'벌점'} ${n>0?n:''}점 기록하기`:'기록하기';
+ $('qbarTxt').textContent=sel.size&&lab.trim()?`${sel.size}명 · ${lab.trim()} · ${type==='plus'?'상점':'벌점'} ${n>0?n:''}점`:'';qbarSync();
  const who=sp.length?(sp.length===1?`${sp[0].rank} ${sp[0].name}`:`${sp[0].name} 외 ${sp.length-1}명`):'사람을 골라 주세요';
  $('sumLine').textContent=`${who} · ${lab.trim()||'항목을 골라 주세요'} · ${type==='plus'?'상점':'벌점'} ${n>0?n:0}점 · ${$('fDate').value||today()}`;
  $('byList').innerHTML=[...new Set(S.records.map(r=>r.by_name).filter(Boolean))].slice(0,20).map(x=>`<option value="${esc(x)}">`).join('');
@@ -665,9 +691,9 @@ function renderBoard(){
 function recLine(r,showWho=true){
  const p=pById(r.person_id);
  return `<div class="item"><span class="tag ${r.type==='plus'?'p':'m'}">${r.type==='plus'?'상점':'벌점'}</span>
- <span class="who"><b>${showWho?esc(pName(p))+' · ':''}${esc(r.label)}</b><div>${esc(r.date)}${r.by_name?' · '+esc(r.by_name):''}${r.reason?' · '+esc(r.reason):''}</div></span>
+ <span class="who"><b>${esc(r.label)}</b><div>${showWho?`<span style="color:var(--ink);font-weight:600">${esc(pName(p))}</span> · `:''}${esc(r.date.slice(5).replace('-','/'))}${r.by_name?' · '+esc(r.by_name):''}${r.reason?' · '+esc(r.reason):''}</div></span>
  <span class="pt ${r.type==='plus'?'p':'m'}">${r.type==='plus'?'+':'−'}${r.pts}</span>
- ${p&&canEdit(p.unit_id,p.plt)?`<button type="button" class="mini" data-redit="${esc(r.id)}">수정</button><button type="button" class="x" data-del="${esc(r.id)}" aria-label="이 기록 삭제">✕</button>`:''}</div>`;
+ ${p&&canEdit(p.unit_id,p.plt)?`<span class="racts"><button type="button" class="mini ed" data-redit="${esc(r.id)}" aria-label="이 기록 고치기"><span>수정</span></button><button type="button" class="x" data-del="${esc(r.id)}" aria-label="이 기록 삭제">✕</button></span>`:''}</div>`;
 }
 const sortRecs=a=>a.sort((x,y)=>y.date.localeCompare(x.date)||String(y.created_at).localeCompare(String(x.created_at)));
 function renderLog(){
@@ -742,7 +768,8 @@ $('tab-req').addEventListener('click',async e=>{const ok=e.target.closest('[data
 function quickItems(){const f={};for(const r of S.records)f[r.type+'|'+r.label]=(f[r.type+'|'+r.label]||0)+1;
  const pick=t=>S.items.filter(i=>i.type===t&&i.mode!=='per').sort((a,b)=>(f[t+'|'+b.label]||0)-(f[t+'|'+a.label]||0)||(a.sort||0)-(b.sort||0)).slice(0,t==='plus'?6:4);
  return [...pick('plus'),...pick('minus')]}
-function quickHtml(){return `<p class="cat" style="margin-top:14px">한 번에 주기 (오늘 날짜)</p><div class="chips" id="qGive">${quickItems().map(i=>`<button type="button" class="chip ${i.type}" data-qi="${esc(i.id)}">${esc(i.label)}<small>${i.type==='plus'?'+':'−'}${i.pts}</small></button>`).join('')}</div>`}
+function quickHtml(){const q=quickItems(),c=i=>`<button type="button" class="chip ${i.type}" data-qi="${esc(i.id)}">${esc(i.label)}<small>${i.type==='plus'?'+':'−'}${i.pts}</small></button>`;
+ return `<div id="qGive"><p class="cat" style="margin-top:14px;color:var(--plus)">상점 한 번에 주기 · 오늘 날짜</p><div class="chips">${q.filter(i=>i.type==='plus').map(c).join('')}</div><p class="cat" style="color:var(--minus)">벌점 한 번에 주기 · 오늘 날짜</p><div class="chips">${q.filter(i=>i.type==='minus').map(c).join('')}</div></div>`}
 async function quickGive(pid,iid){const p=pById(pid),it=S.items.find(i=>i.id===iid);if(!p||!it)return;
  const by_name=pref.get('by')||meName();
  if(!await ask(`${p.rank} ${p.name}`,`${it.type==='plus'?'상점':'벌점'} "${it.label}" ${it.pts}점을 오늘 날짜로 기록할까요?`,'기록하기'))return;
@@ -750,6 +777,10 @@ async function quickGive(pid,iid){const p=pById(pid),it=S.items.find(i=>i.id===i
   toast(`${p.name}에게 ${it.type==='plus'?'상점':'벌점'} ${it.pts}점을 기록했어요`,()=>run(sb.from('records').delete().in('id',ins.map(x=>x.id))).catch(fail))}catch(err){fail(err)}}
 
 const openCats=new Set();
+var saveSeen=false;
+function qbarSync(){const on=tab==='add'&&!$('app').hidden&&!$('app').classList.contains('loading')&&!$('saveBtn').disabled&&!saveSeen&&!$('dlg').open;$('qbar').hidden=!on;document.body.classList.toggle('qbar-on',on)}
+if('IntersectionObserver' in window)new IntersectionObserver(es=>{saveSeen=es[0].isIntersecting;qbarSync()},{rootMargin:'0px 0px -60px 0px'}).observe($('saveBtn'));
+$('qbarBtn').onclick=()=>{if(!$('saveBtn').disabled)$('saveBtn').click()};
 let fbRows=[],fbAt=0;
 async function loadFb(){try{fbRows=await run(sb.from('feedback').select('*').order('created_at',{ascending:false}).limit(50));fbAt=Date.now();renderFb(true)}catch(e){}}
 function renderFb(fresh){if(!fresh&&Date.now()-fbAt>30000){loadFb();}
@@ -791,9 +822,9 @@ function renderSet(){
  renderFb();
  $('meLine').textContent=me?`${me.display_name||''} (${me.email}) 계정으로 로그인했어요.`:'';
 }
-function render(){renderHeader();if(isSoldier()&&tab!=='me'&&tab!=='set')return;({me:renderMe,req:renderReq,add:renderAdd,board:renderBoard,people:renderPeople,log:renderLog,set:renderSet})[tab]();if($('dlg').open)fillPerson()}
+function render(){qbarSync();renderHeader();if(isSoldier()&&tab!=='me'&&tab!=='set')return;({me:renderMe,req:renderReq,add:renderAdd,board:renderBoard,people:renderPeople,log:renderLog,set:renderSet})[tab]();if($('dlg').open)fillPerson()}
 var lastTab='';
-function showTab(t,fromHash){if(t==='set'&&tab!=='set')lastTab=tab;if(!fromHash&&location.hash!=='#'+t){try{location.hash=t}catch(e){}}tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));for(const s of ['me','req','add','board','people','log','set'])$('tab-'+s).hidden=s!==t;render();scrollTo(0,0)}
+function showTab(t,fromHash){if(t==='set'&&tab!=='set')lastTab=tab;setTimeout(qbarSync,0);if(!fromHash&&location.hash!=='#'+t){try{location.hash=t}catch(e){}}tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));for(const s of ['me','req','add','board','people','log','set'])$('tab-'+s).hidden=s!==t;render();scrollTo(0,0)}
 {const dg=$('dlg'),sm=dg.showModal.bind(dg);dg.showModal=()=>{sm();if(location.hash!=='#dlg'){try{location.hash='dlg'}catch(e){}}};
  dg.addEventListener('close',()=>{if(location.hash==='#dlg'){try{history.replaceState(null,'','#'+tab)}catch(e){}}})}
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t==='dlg')return;if($('dlg').open){$('dlg').close();return}if(['me','req','add','board','people','log','set'].includes(t)&&t!==tab&&!$('app').hidden){if(t==='add'&&!canEditCur())return;if(isSoldier()&&t!=='me'&&t!=='set')return;if(t==='req'&&!isDuty())return;showTab(t,true)}});
@@ -916,7 +947,7 @@ $('ptbl').addEventListener('click',async e=>{
 $('addBulk').onclick=async()=>{const unit_id=S.cur;if(!unit_id||unit_id==='all'){toast('위에서 넣을 중대를 먼저 골라 주세요.');return}const rows=[],joined=today();
  for(const line of $('bulk').value.split('\n')){const w=line.trim().split(/\s+/).filter(Boolean);if(!w.length)continue;let plt='',rank='이병';
   if(w.length>1&&/소대|본부|분대|반$/.test(w[0]))plt=w.shift();if(w.length>1&&RANKS.includes(w[0]))rank=w.shift();const name=w.join(' ');if(name)rows.push({unit_id,plt,rank,name,joined})}
- if(!rows.length)return;try{await run(sb.from('people').insert(rows));$('bulk').value='';await load();toast(`${rows.length}명을 ${unitName(unit_id)}에 추가했어요`)}catch(e){fail(e)}};
+ if(!rows.length)return;try{const ins=await run(sb.from('people').insert(rows).select('id'));const ids=ins.map(x=>x.id);$('bulk').value='';await load();toast(`${rows.length}명을 ${unitName(unit_id)}에 추가했어요`,()=>run(sb.from('people').delete().in('id',ids)).catch(fail))}catch(e){fail(e)}};
 
 // 신병 추가 창
 function openNew(){
@@ -971,7 +1002,7 @@ function setRange(k){const n=new Date();let f='',t=ds(n);
  else if(k==='last'){f=ds(new Date(n.getFullYear(),n.getMonth()-1,1));t=ds(new Date(n.getFullYear(),n.getMonth(),0))}
  else if(k==='7'||k==='30'){const d=new Date(n);d.setDate(d.getDate()-(+k-1));f=ds(d)}
  else{f='';t=''}
- $('xFrom').value=f;$('xTo').value=t;document.querySelectorAll('[data-xr]').forEach(b=>{b.style.background=b.dataset.xr===k?'var(--olive)':'';b.style.color=b.dataset.xr===k?'#f4f2ea':''});xInfo()}
+ $('xFrom').value=f;$('xTo').value=t;document.querySelectorAll('[data-xr]').forEach(b=>{b.style.background=b.dataset.xr===k?'var(--btn)':'';b.style.color=b.dataset.xr===k?'#f4f2ea':''});xInfo()}
 function exportRecs(){const f=$('xFrom').value,t=$('xTo').value;return sortRecs(S.records.filter(r=>{const p=pById(r.person_id);return p&&(S.cur==='all'||p.unit_id===S.cur)&&(!f||r.date>=f)&&(!t||r.date<=t)})).reverse()}
 function xInfo(){const rs=exportRecs();let P=0,M=0;rs.forEach(r=>r.type==='plus'?P+=r.pts:M+=r.pts);const f=$('xFrom').value,t=$('xTo').value;
  $('xInfo').textContent=`${S.cur==='all'?'전체 중대':unitName(S.cur)} · ${f||'처음'} ~ ${t||'지금'} · ${rs.length}건 (상점 ${P}점, 벌점 ${M}점)`}
