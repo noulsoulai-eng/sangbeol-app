@@ -117,6 +117,22 @@ table.tbl{width:100%;border-collapse:collapse;background:var(--card);border:1px 
 kbd{font:12px/1 inherit;border:1px solid var(--line);border-radius:4px;padding:2px 5px;background:var(--bg)}
 details summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
 .added{font-size:14px;color:var(--mute);margin-top:10px}
+.selbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--card);border:1px solid var(--olive2);border-radius:12px;padding:8px 10px;margin-bottom:10px}
+.selbar .tagx{display:inline-flex;align-items:center;gap:4px;background:var(--olive);color:#f4f2ea;border:0;border-radius:999px;padding:4px 6px 4px 12px;font-size:14px;min-height:32px}
+.selbar .tagx span{font-size:16px;opacity:.8;padding:0 4px}
+.pgrp{margin-bottom:10px}
+.pgrp .gh{display:flex;justify-content:space-between;align-items:center;margin:8px 0 6px}
+.pgrp .gh b{font-size:14px;color:var(--mute)}
+.chip .net{font-size:12px;margin-left:6px;font-weight:600}
+.chip .net.p{color:var(--plus)}.chip .net.m{color:var(--minus)}
+.chip.on .net{color:#fff}
+.ibox{max-height:none}
+@media(min-width:900px){.ibox{max-height:46vh;overflow:auto;padding-right:4px}}
+.sumline{margin:0 0 8px;font-size:15px;font-weight:600}
+.mini.step{min-width:40px;font-size:18px;font-weight:700}
+.pc{display:none}@media(min-width:900px){.pc{display:inline}}
+.dayh{font-size:14px;font-weight:700;color:var(--mute);margin:16px 0 6px;display:flex;justify-content:space-between}
+.dayh:first-child{margin-top:0}
 #uSum{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
 #uSum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 #uSum b{font-size:20px;display:block}
@@ -178,35 +194,42 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
  <p class="card" id="roNote" hidden style="margin-top:0"></p>
  <section id="tab-add">
   <div class="col">
-  <h2>누구에게</h2>
+  <h2>1. 누구에게</h2>
   <div class="row" style="margin-bottom:8px">
-   <div class="field" style="flex:2 1 160px"><input id="pSearch" type="search" placeholder="이름 검색" aria-label="이름 검색"></div>
+   <div class="field" style="flex:2 1 200px"><input id="pSearch" type="search" placeholder="이름이나 초성(ㄱㅁㅈ) 검색, Enter로 선택" aria-label="이름 검색" autocomplete="off"></div>
    <div class="field" style="flex:1 1 110px"><select id="pPlt" aria-label="소대"></select></div>
   </div>
-  <div class="chips" id="pChips"></div>
-  <div class="row" style="justify-content:space-between;margin-top:8px">
+  <div id="selBar" class="selbar" hidden></div>
+  <div id="pChips"></div>
+  <div class="row" style="justify-content:space-between;margin-top:10px">
    <span class="count" id="pCount">0명 선택</span>
    <button class="btn ghost" id="pAll" type="button">보이는 인원 모두 선택</button>
   </div>
   </div>
   <div class="col">
-  <h2>상점·벌점</h2>
+  <h2>2. 무엇을</h2>
   <div class="seg" id="typeSeg"><button type="button" data-t="plus" class="on">상점</button><button type="button" data-t="minus">벌점</button></div>
-  <div id="iChips" style="margin-top:10px"></div>
+  <div class="field" style="margin-top:10px"><input id="iSearch" type="search" placeholder="항목 검색 (예: 점호, 사격)" aria-label="항목 검색" autocomplete="off"></div>
+  <div id="iRecent"></div>
+  <div id="iChips" class="ibox"></div>
   <div class="card" style="margin-top:14px">
    <div class="row">
     <div class="field"><label for="fLabel">항목</label><input id="fLabel" placeholder="항목을 고르거나 직접 입력"></div>
     <div class="field" style="flex:0 1 110px" id="fCntF" hidden><label for="fCnt">장수</label><input id="fCnt" type="number" inputmode="numeric" min="1" max="50" value="1"></div>
-    <div class="field" style="flex:0 1 110px"><label for="fPts" id="fPtsL">점수</label><input id="fPts" type="number" inputmode="numeric" min="1" max="99" value="1"></div>
+    <div class="field" style="flex:0 1 150px"><label for="fPts" id="fPtsL">점수</label><div class="row" style="flex-wrap:nowrap;gap:4px"><button type="button" class="mini step" id="ptsDn" aria-label="1점 빼기">−</button><input id="fPts" type="number" inputmode="numeric" min="1" max="99" value="1" style="text-align:center"><button type="button" class="mini step" id="ptsUp" aria-label="1점 더하기">+</button></div></div>
    </div>
    <p class="mute" id="fHint" style="margin:6px 0 0"></p>
    <div class="row" style="margin-top:10px">
-    <div class="field"><label for="fDate">날짜</label><input id="fDate" type="date"></div>
-    <div class="field"><label for="fBy">부여자</label><input id="fBy" placeholder="예: 소대장"></div>
+    <div class="field"><label for="fDate">날짜</label><div class="row" style="flex-wrap:nowrap;gap:4px"><input id="fDate" type="date"><button type="button" class="mini" data-day="0">오늘</button><button type="button" class="mini" data-day="1">어제</button></div></div>
+    <div class="field"><label for="fBy">부여자</label><input id="fBy" placeholder="예: 소대장" list="byList"><datalist id="byList"></datalist></div>
    </div>
-   <div class="field" style="margin-top:10px"><label for="fReason">사유 (선택)</label><textarea id="fReason" placeholder="구체적인 사유"></textarea></div>
+   <div class="field" style="margin-top:10px"><label for="fReason">사유 (선택)</label><textarea id="fReason" placeholder="구체적인 사유" style="min-height:56px"></textarea></div>
   </div>
-  <div class="sticky"><button class="btn wide" id="saveBtn" type="button" disabled>기록하기</button></div>
+  <div class="sticky">
+   <p class="sumline" id="sumLine">사람과 항목을 고르면 여기에 요약이 나와요.</p>
+   <button class="btn wide" id="saveBtn" type="button" disabled>기록하기</button>
+   <div class="row" style="justify-content:space-between;margin-top:6px"><label class="row" style="gap:6px;font-size:14px;min-height:36px"><input type="checkbox" id="keepItem" style="width:20px;min-height:20px"> 기록한 뒤에도 고른 항목 그대로 두기</label><span class="mute pc">Ctrl+Enter로 바로 기록</span></div>
+  </div>
   </div>
  </section>
 
@@ -232,6 +255,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
    <div class="field"><label for="bPeriod">기간</label><select id="bPeriod"><option value="month">이번 달</option><option value="all">전체</option><option value="last">지난달</option></select></div>
    <div class="field"><label for="bSort">정렬</label><select id="bSort"><option value="net">합계 높은 순</option><option value="minus">벌점 많은 순</option><option value="plus">상점 많은 순</option><option value="name">이름순</option></select></div>
    <div class="field"><label for="bPlt">소대</label><select id="bPlt"></select></div>
+   <div class="field"><label for="bSearch">이름 찾기</label><input id="bSearch" type="search" placeholder="이름이나 초성" autocomplete="off"></div>
   </div>
   <div id="uSum" class="sum" style="margin:14px 0 0" hidden></div>
   <div class="row" style="justify-content:space-between;margin-top:8px"><h2 id="bTitle" style="margin:14px 0 10px">인원별 현황</h2>
@@ -241,10 +265,12 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
 
  <section id="tab-log" hidden>
   <div class="row">
-   <div class="field" style="flex:2 1 160px"><input id="lSearch" type="search" placeholder="이름·항목·사유 검색" aria-label="내역 검색"></div>
-   <div class="field" style="flex:1 1 110px"><select id="lType" aria-label="종류"><option value="">전체</option><option value="plus">상점만</option><option value="minus">벌점만</option></select></div>
+   <div class="field" style="flex:2 1 200px"><label for="lSearch">검색</label><input id="lSearch" type="search" placeholder="이름·초성·항목·사유·부여자" autocomplete="off"></div>
+   <div class="field" style="flex:1 1 120px"><label for="lPeriod">기간</label><select id="lPeriod"><option value="7">최근 7일</option><option value="month" selected>이번 달</option><option value="last">지난달</option><option value="all">전체</option></select></div>
+   <div class="field" style="flex:1 1 110px"><label for="lType">구분</label><select id="lType"><option value="">상점·벌점</option><option value="plus">상점만</option><option value="minus">벌점만</option></select></div>
+   <div class="field" style="flex:1 1 120px"><label for="lCat">분야</label><select id="lCat"></select></div>
   </div>
-  <h2>기록 내역</h2>
+  <h2 id="lTitle">기록 내역</h2>
   <div class="list" id="log"></div>
  </section>
 
@@ -372,6 +398,10 @@ const pById=id=>S.people.find(p=>p.id===id);
 const unitName=id=>(S.units.find(u=>u.id===id)||{}).name||'';
 const plts=list=>[...new Set(list.map(p=>p.plt).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}));
 const pName=p=>p?`${p.rank} ${p.name}`:'(삭제된 인원)';
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const cho=w=>[...String(w)].map(ch=>{const c=ch.charCodeAt(0)-0xAC00;return c>=0&&c<11172?CHO[Math.floor(c/588)]:ch}).join('');
+const nameMatch=(n,q)=>!q||n.includes(q)||cho(n).includes(q);
+const textMatch=(t,q)=>!q||t.replace(/\s/g,'').includes(q.replace(/\s/g,''))||cho(t).includes(q);
 const isAdmin=()=>!!me&&me.role==='admin';
 const canEdit=u=>isAdmin()||(!!me&&me.role==='officer'&&!!me.unit_id&&u===me.unit_id);
 const canEditCur=()=>S.cur==='all'?isAdmin():canEdit(S.cur);
@@ -395,19 +425,31 @@ function pltOptions(el,list){const v=el.value;el.innerHTML='<option value="">모
 
 function renderAdd(){
  const all=curPeople();pltOptions($('pPlt'),all);
- const q=$('pSearch').value.trim(),pl=$('pPlt').value;
- const vis=all.filter(p=>(!pl||p.plt===pl)&&(!q||p.name.includes(q)));
+ const q=$('pSearch').value.trim(),pl=$('pPlt').value,tm=tallies('month');
+ const vis=all.filter(p=>(!pl||p.plt===pl)&&nameMatch(p.name,q)).sort((a,b)=>(a.plt||'').localeCompare(b.plt||'','ko',{numeric:true})||RANKS.indexOf(b.rank)-RANKS.indexOf(a.rank)||a.name.localeCompare(b.name,'ko'));
  for(const id of [...sel])if(!all.some(p=>p.id===id))sel.delete(id);
- $('pChips').innerHTML=vis.length?vis.map(p=>`<button type="button" class="chip${sel.has(p.id)?' on':''}" data-p="${esc(p.id)}">${esc(p.name)}<small>${esc(p.rank)}${p.plt?' · '+esc(p.plt):''}</small></button>`).join(''):`<p class="mute">${S.units.length?'인원이 없어요. 설정에서 인원을 추가해 주세요.':'설정에서 중대를 먼저 만들어 주세요.'}</p>`;
+ const chip=p=>{const x=tm[p.id],N=x?x.p-x.m:0;return `<button type="button" class="chip${sel.has(p.id)?' on':''}" data-p="${esc(p.id)}">${esc(p.name)}<small>${esc(p.rank)}</small>${N?`<span class="net ${N>0?'p':'m'}" title="이번 달 합계">${N>0?'+':''}${N}</span>`:''}</button>`};
+ const groups=[...new Set(vis.map(p=>p.plt||'소대 없음'))];
+ $('pChips').innerHTML=vis.length?groups.map(g=>{const ps=vis.filter(p=>(p.plt||'소대 없음')===g),on=ps.every(p=>sel.has(p.id));return `<div class="pgrp"><div class="gh"><b>${esc(g)} · ${ps.length}명</b><button type="button" class="mini" data-grp="${esc(g)}">${on?'선택 해제':'소대 전체 선택'}</button></div><div class="chips">${ps.map(chip).join('')}</div></div>`}).join(''):`<p class="mute">${!all.length?(S.units.length?'인원이 없어요. 인원 탭에서 신병 추가를 눌러 넣어 주세요.':'설정에서 중대를 먼저 만들어 주세요.'):'찾는 이름이 없어요.'}</p>`;
  $('pChips').dataset.vis=vis.map(p=>p.id).join(',');
+ const sp=[...sel].map(pById).filter(Boolean);
+ $('selBar').hidden=!sp.length;
+ $('selBar').innerHTML=sp.map(p=>`<button type="button" class="tagx" data-unsel="${esc(p.id)}" aria-label="${esc(p.name)} 선택 빼기">${esc(p.rank)} ${esc(p.name)}<span aria-hidden="true">×</span></button>`).join('')+(sp.length?'<button type="button" class="mini" id="selClear">모두 비우기</button>':'');
  $('pCount').textContent=sel.size+'명 선택';
+ const allOn=vis.length&&vis.every(p=>sel.has(p.id));$('pAll').textContent=allOn?'보이는 인원 선택 해제':'보이는 인원 모두 선택';
  document.querySelectorAll('#typeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===type));
  const lab=$('fLabel').value;
  if(curItem&&curItem.label!==lab)curItem=null;
- const cats=[...new Set(S.items.filter(i=>i.type===type).map(i=>i.category))];
- $('iChips').innerHTML=cats.map(c=>`<p class="cat">${esc(c)}</p><div class="chips">`+S.items.filter(i=>i.type===type&&i.category===c).map(i=>`<button type="button" class="chip ${type}${curItem&&curItem.id===i.id?' on':''}" data-i="${esc(i.id)}">${esc(i.label)}<small>${type==='plus'?'+':'−'}${ptsText(i)}</small></button>`).join('')+'</div>').join('');
+ const iq=$('iSearch').value.trim();
+ const its=S.items.filter(i=>i.type===type&&(textMatch(i.label,iq)||textMatch(i.category,iq)));
+ const ichip=i=>`<button type="button" class="chip ${type}${curItem&&curItem.id===i.id?' on':''}" data-i="${esc(i.id)}">${esc(i.label)}<small>${type==='plus'?'+':'−'}${ptsText(i)}</small></button>`;
+ const freq={};for(const r of S.records)if(r.type===type)freq[r.label]=(freq[r.label]||0)+1;
+ const rec=iq?[]:S.items.filter(i=>i.type===type&&freq[i.label]).sort((a,b)=>freq[b.label]-freq[a.label]).slice(0,6);
+ $('iRecent').innerHTML=rec.length?`<p class="cat">자주 쓴 항목</p><div class="chips">${rec.map(ichip).join('')}</div>`:'';
+ const cats=[...new Set(its.map(i=>i.category))];
+ $('iChips').innerHTML=cats.map(c=>`<p class="cat">${esc(c)}</p><div class="chips">`+its.filter(i=>i.category===c).map(ichip).join('')+'</div>').join('')||'<p class="mute">맞는 항목이 없어요. 위 항목 칸에 직접 써도 돼요.</p>';
  const it=curItem,per=it&&it.mode==='per';
- $('fCntF').hidden=!per;$('fPts').readOnly=!!it&&it.mode!=='upto';
+ $('fCntF').hidden=!per;$('fPts').readOnly=!!it&&it.mode!=='upto';$('ptsDn').hidden=$('ptsUp').hidden=!!it&&it.mode!=='upto';
  if(per)$('fPts').value=Math.max(1,Math.round(+$('fCnt').value||1))*it.pts;
  $('fPtsL').textContent=per?'점수 (합계)':'점수';
  $('fHint').textContent=!it?'항목을 고르면 점수가 정해져요. 직접 쓰면 점수도 직접 넣어요.':it.mode==='upto'?`1점부터 ${it.pts}점까지 고를 수 있어요.`:per?`1장(회)당 ${it.pts}점이에요.`:`고정 ${it.pts}점이에요.`;
@@ -415,13 +457,17 @@ function renderAdd(){
  if(over)$('fHint').textContent=`이 항목은 ${it.pts}점까지예요.`;
  $('saveBtn').disabled=!(sel.size&&lab.trim()&&n>0&&!over);
  $('saveBtn').textContent=sel.size?`${sel.size}명에게 ${type==='plus'?'상점':'벌점'} ${n>0?n:''}점 기록하기`:'기록하기';
+ const who=sp.length?(sp.length===1?`${sp[0].rank} ${sp[0].name}`:`${sp[0].name} 외 ${sp.length-1}명`):'사람을 골라 주세요';
+ $('sumLine').textContent=`${who} · ${lab.trim()||'항목을 골라 주세요'} · ${type==='plus'?'상점':'벌점'} ${n>0?n:0}점 · ${$('fDate').value||today()}`;
+ $('byList').innerHTML=[...new Set(S.records.map(r=>r.by_name).filter(Boolean))].slice(0,20).map(x=>`<option value="${esc(x)}">`).join('');
 }
 function inPeriod(d,per){if(per==='all')return true;return d.startsWith(per==='month'?ym():ym(-1))}
 function tallies(per){const t={};for(const r of S.records){if(!inPeriod(r.date,per))continue;const x=t[r.person_id]||(t[r.person_id]={p:0,m:0});if(r.type==='plus')x.p+=r.pts;else x.m+=r.pts}return t}
 function renderBoard(){
  const all=curPeople();pltOptions($('bPlt'),all);
  const per=$('bPeriod').value,so=$('bSort').value,pl=$('bPlt').value,t=tallies(per);
- const rows=all.filter(p=>!pl||p.plt===pl).map(p=>{const x=t[p.id]||{p:0,m:0};return{p,P:x.p,M:x.m,N:x.p-x.m}});
+ const bq=$('bSearch').value.trim();
+ const rows=all.filter(p=>(!pl||p.plt===pl)&&nameMatch(p.name,bq)).map(p=>{const x=t[p.id]||{p:0,m:0};return{p,P:x.p,M:x.m,N:x.p-x.m}});
  const f={net:(a,b)=>b.N-a.N||b.P-a.P,minus:(a,b)=>b.M-a.M,plus:(a,b)=>b.P-a.P,name:(a,b)=>a.p.name.localeCompare(b.p.name,'ko')}[so];
  rows.sort((a,b)=>f(a,b)||a.p.name.localeCompare(b.p.name,'ko'));
  const mx=Math.max(1,...rows.map(r=>r.P+r.M));
@@ -443,10 +489,16 @@ function recLine(r,showWho=true){
 }
 const sortRecs=a=>a.sort((x,y)=>y.date.localeCompare(x.date)||String(y.created_at).localeCompare(String(x.created_at)));
 function renderLog(){
- const ids=new Set(curPeople().map(p=>p.id)),q=$('lSearch').value.trim(),ty=$('lType').value;
- const recs=sortRecs(S.records.filter(r=>(S.cur==='all'||ids.has(r.person_id))&&(!ty||r.type===ty)&&(!q||[pName(pById(r.person_id)),r.label,r.reason,r.by_name].join(' ').includes(q))));
- const shown=recs.slice(0,200);
- $('log').innerHTML=shown.length?shown.map(r=>recLine(r)).join('')+(recs.length>200?`<p class="mute">최근 200건만 보여요. 검색으로 좁혀 보세요.</p>`:''):'<div class="empty">기록이 없어요.</div>';
+ const ids=new Set(curAll().map(p=>p.id)),q=$('lSearch').value.trim(),ty=$('lType').value,per=$('lPeriod').value;
+ const cv=$('lCat').value;$('lCat').innerHTML='<option value="">모든 분야</option>'+[...new Set(S.items.map(i=>i.category))].map(c=>`<option${c===cv?' selected':''}>${esc(c)}</option>`).join('');
+ const lim=(()=>{const d=new Date();d.setDate(d.getDate()-6);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())})();
+ const okP=d=>per==='all'||(per==='7'?d>=lim:inPeriod(d,per));
+ const recs=sortRecs(S.records.filter(r=>(S.cur==='all'||ids.has(r.person_id))&&okP(r.date)&&(!ty||r.type===ty)&&(!cv||r.category===cv)&&(!q||(()=>{const p=pById(r.person_id);return (p&&nameMatch(p.name,q))||textMatch([r.label,r.reason,r.by_name].join(' '),q)})())));
+ let P=0,M=0;recs.forEach(r=>r.type==='plus'?P+=r.pts:M+=r.pts);
+ $('lTitle').textContent=`기록 내역 · ${recs.length}건 · 상점 ${P}점 · 벌점 ${M}점`;
+ const shown=recs.slice(0,300),days=[...new Set(shown.map(r=>r.date))],WD='일월화수목금토';
+ const dl=d=>{const [y,m,dd]=d.split('-').map(Number);const w=WD[new Date(y,m-1,dd).getDay()];return `${m}월 ${dd}일 (${w})${d===today()?' · 오늘':''}`};
+ $('log').innerHTML=shown.length?days.map(d=>{const rs=shown.filter(r=>r.date===d);return `<div class="dayh"><span>${dl(d)}</span><span>${rs.length}건</span></div>`+rs.map(r=>recLine(r)).join('')}).join('')+(recs.length>300?`<p class="mute">최근 300건만 보여요. 기간이나 검색으로 좁혀 보세요.</p>`:''):'<div class="empty">조건에 맞는 기록이 없어요.</div>';
 }
 function renderSet(){
  $('adminBox').hidden=!isAdmin();$('unitBox').hidden=!isAdmin();$('addItem').hidden=!isAdmin();
@@ -464,10 +516,22 @@ document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-tab]')
 $('utabs').onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;S.cur=b.dataset.u;pref.set('cur',S.cur);sel.clear();render()};
 
 // ---------- 기록 ----------
-$('pChips').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const id=b.dataset.p;sel.has(id)?sel.delete(id):sel.add(id);renderAdd()};
-$('pAll').onclick=()=>{const vis=($('pChips').dataset.vis||'').split(',').filter(Boolean);const allOn=vis.every(id=>sel.has(id));vis.forEach(id=>allOn?sel.delete(id):sel.add(id));renderAdd()};
+$('pChips').onclick=e=>{const g=e.target.closest('[data-grp]');if(g){const ids=curPeople().filter(p=>(p.plt||'소대 없음')===g.dataset.grp&&($('pChips').dataset.vis||'').split(',').includes(p.id)).map(p=>p.id);const on=ids.every(id=>sel.has(id));ids.forEach(id=>on?sel.delete(id):sel.add(id));renderAdd();return}
+ const b=e.target.closest('[data-p]');if(!b)return;const id=b.dataset.p;sel.has(id)?sel.delete(id):sel.add(id);renderAdd()};
+$('selBar').onclick=e=>{if(e.target.closest('#selClear')){sel.clear();renderAdd();return}const b=e.target.closest('[data-unsel]');if(b){sel.delete(b.dataset.unsel);renderAdd()}};
+$('pSearch').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const id=($('pChips').dataset.vis||'').split(',').filter(Boolean)[0];if(id&&$('pSearch').value.trim()){sel.add(id);$('pSearch').value='';renderAdd()}}else if(e.key==='Escape'){$('pSearch').value='';renderAdd()}};
+$('iSearch').oninput=renderAdd;
+$('iSearch').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const b=$('iChips').querySelector('[data-i]');if(b)b.click()}else if(e.key==='Escape'){$('iSearch').value='';renderAdd()}};
+$('ptsUp').onclick=()=>{$('fPts').value=Math.min(curItem&&curItem.mode==='upto'?curItem.pts:99,(+$('fPts').value||0)+1);renderAdd()};
+$('ptsDn').onclick=()=>{$('fPts').value=Math.max(1,(+$('fPts').value||2)-1);renderAdd()};
+document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const d=new Date();d.setDate(d.getDate()-(+b.dataset.day));$('fDate').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());renderAdd()});
+$('fDate').onchange=renderAdd;
+$('keepItem').checked=pref.get('keep')!=='0';$('keepItem').onchange=()=>pref.set('keep',$('keepItem').checked?'1':'0');
+$('tab-add').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(!$('saveBtn').disabled)$('saveBtn').click()}});
+$('pAll').onclick=()=>{const vis=($('pChips').dataset.vis||'').split(',').filter(Boolean);const allOn=vis.length&&vis.every(id=>sel.has(id));vis.forEach(id=>allOn?sel.delete(id):sel.add(id));renderAdd()};
 $('pSearch').oninput=renderAdd;$('pPlt').onchange=renderAdd;
 $('typeSeg').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||b.dataset.t===type)return;type=b.dataset.t;curItem=null;$('fLabel').value='';$('fPts').value=1;renderAdd()};
+$('iRecent').onclick=e=>$('iChips').onclick(e);
 $('iChips').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const it=S.items.find(i=>i.id===b.dataset.i);curItem=it;$('fLabel').value=it.label;$('fCnt').value=1;$('fPts').value=it.mode==='upto'?1:it.pts;renderAdd()};
 $('fLabel').oninput=renderAdd;$('fPts').oninput=renderAdd;$('fCnt').oninput=renderAdd;
 $('fDate').value=today();
@@ -477,13 +541,13 @@ $('saveBtn').onclick=async()=>{
  const it=curItem,category=it?it.category:'',fullLabel=it&&it.mode==='per'?`${label} (${Math.round(+$('fCnt').value||1)}장)`:label;
  const rows=[...sel].map(person_id=>({person_id,type,label:fullLabel,pts,reason,date,by_name,category}));
  $('saveBtn').disabled=true;
- try{const ins=await run(sb.from('records').insert(rows).select('id'));pref.set('by',by_name);const n=sel.size,t=type;sel.clear();$('fReason').value='';curItem=null;$('fLabel').value='';$('fPts').value=1;await load();
+ try{$('saveBtn').textContent='기록하는 중…';const ins=await run(sb.from('records').insert(rows).select('id'));pref.set('by',by_name);const n=sel.size,t=type;sel.clear();$('fReason').value='';if(!$('keepItem').checked){curItem=null;$('fLabel').value='';$('fPts').value=1}$('pSearch').value='';await load();
   const ids=ins.map(r=>r.id);toast(`${n}명에게 ${t==='plus'?'상점':'벌점'} ${pts}점을 기록했어요`,()=>run(sb.from('records').delete().in('id',ids)).catch(fail))}
  catch(e){fail(e);renderAdd()}
 };
 
 // ---------- 현황·내역 ----------
-['bPeriod','bSort','bPlt'].forEach(i=>$(i).onchange=renderBoard);
+['bPeriod','bSort','bPlt'].forEach(i=>$(i).onchange=renderBoard);$('bSearch').oninput=renderBoard;
 $('board').onclick=e=>{const b=e.target.closest('[data-who]');if(b)openPerson(b.dataset.who)};
 let dlgPid=null;
 function openPerson(pid){dlgPid=pid;fillPerson();$('dlg').showModal()}
@@ -502,7 +566,7 @@ $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 const strip=r=>{const {id,person_id,type,label,pts,reason,date,by_name,created_by,created_at,category}=r;return {id,person_id,type,label,pts,reason,date,by_name,created_by,created_at,category}};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;const r=S.records.find(x=>x.id===b.dataset.del);if(!r)return;
  try{await run(sb.from('records').delete().eq('id',r.id));await load();toast(`${r.label} 기록을 지웠어요`,()=>run(sb.from('records').insert(strip(r))).catch(fail))}catch(err){fail(err)}});
-$('lSearch').oninput=renderLog;$('lType').onchange=renderLog;
+$('lSearch').oninput=renderLog;['lType','lPeriod','lCat'].forEach(i=>$(i).onchange=renderLog);
 
 // ---------- 설정 ----------
 $('memberList').addEventListener('change',async e=>{const id=e.target.dataset.munit,rid=e.target.dataset.mrole;if(!id&&!rid)return;
@@ -517,7 +581,7 @@ $('unitList').addEventListener('click',async e=>{const id=e.target.closest('[dat
 function renderPeople(){
  const all=curAll();pltOptions($('qPlt'),all);
  const q=$('qSearch').value.trim(),pl=$('qPlt').value,old=$('qOld').checked,t=tallies('all');
- const ps=all.filter(p=>(old||p.active!==false)&&(!pl||p.plt===pl)&&(!q||p.name.includes(q))).sort((a,b)=>(a.active===false)-(b.active===false)||(a.plt||'').localeCompare(b.plt||'','ko',{numeric:true})||RANKS.indexOf(b.rank)-RANKS.indexOf(a.rank)||a.name.localeCompare(b.name,'ko'));
+ const ps=all.filter(p=>(old||p.active!==false)&&(!pl||p.plt===pl)&&nameMatch(p.name,q)).sort((a,b)=>(a.active===false)-(b.active===false)||(a.plt||'').localeCompare(b.plt||'','ko',{numeric:true})||RANKS.indexOf(b.rank)-RANKS.indexOf(a.rank)||a.name.localeCompare(b.name,'ko'));
  const uOpts=p=>(isAdmin()?S.units:S.units.filter(u=>u.id===p.unit_id)).map(u=>`<option value="${esc(u.id)}"${u.id===p.unit_id?' selected':''}>${esc(u.name)}</option>`).join('');
  $('ptbl').tBodies[0].innerHTML=ps.map(p=>{const x=t[p.id]||{p:0,m:0},N=x.p-x.m;return `<tr class="${p.active===false?'old':''}">
   <td>${esc(p.plt||'-')}</td>
@@ -624,6 +688,8 @@ $('ptbl').addEventListener('click',e=>{const id=e.target.closest('[data-pedit]')
  $('dlg').showModal();setTimeout(()=>$('eName').focus(),30)});
 
 document.addEventListener('keydown',e=>{if($('app').hidden||$('dlg').open||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==='/'){const f={add:'pSearch',board:'bSearch',people:'qSearch',log:'lSearch'}[tab];if(f){$(f).focus();e.preventDefault()}return}
+ if(e.key==='?'){toast('단축키: 1~5 화면 이동, / 검색, n 신병 추가, 검색칸에서 Enter 선택, Ctrl+Enter 기록');e.preventDefault();return}
  const k={'1':'add','2':'board','3':'people','4':'log','5':'set'}[e.key];if(k){if(k!=='add'||canEditCur())showTab(k);e.preventDefault()}else if(e.key==='n'||e.key==='ㅜ'){openNew();e.preventDefault()}});
 authMode();checkMe();
 }
