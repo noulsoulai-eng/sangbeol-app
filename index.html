@@ -81,9 +81,8 @@ nav button.on svg{color:var(--olive2)}
 .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#1d2014;color:#f4f2ea;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 24px);z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .toast[hidden]{display:none}
 .toast button{border:0;background:transparent;color:var(--sand);font-weight:700;min-height:40px;padding:0 6px}
-.netbar{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#c0362c;color:#fff;border-radius:10px;padding:8px 12px;margin-top:10px;font-size:14px}
-.netbar .mini{background:#fff;color:#c0362c;border:0;font-weight:700}
-@media(max-width:600px){header{padding:12px 12px 12px}header h1{font-size:19px}.sum b{font-size:24px}.sum div{padding:8px 10px}.utabs{margin-top:10px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.utabs button{flex:none}main{padding:12px}dialog{width:calc(100% - 16px);max-height:92vh}.db{max-height:78vh}#newBtn{padding:8px 12px;min-height:40px}.sample{font-size:12px}}
+.netbar{display:flex;gap:8px;align-items:center;justify-content:space-between;background:rgba(192,54,44,.9);color:#fff;border-radius:8px;padding:2px 4px 2px 10px;margin-top:8px;font-size:13px}
+.netbar .mini{background:transparent;color:#fff;border:0;text-decoration:underline;min-height:32px;padding:4px 8px;font-size:13px}
 dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 .dh{background:var(--olive);color:#f4f2ea;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
@@ -91,7 +90,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .dh .x{color:#f4f2ea}
 .db{padding:14px 16px 18px;max-height:70vh;overflow:auto}
 .empty{text-align:center;color:var(--mute);padding:28px 10px}
-.sticky{position:sticky;bottom:72px;padding-top:10px;background:linear-gradient(transparent,var(--bg) 30%)}
+.sticky{padding-top:14px}
 .count{font-size:14px;color:var(--mute)}
 @media(prefers-reduced-motion:no-preference){.chip,.btn,nav button{transition:background .15s}}
 </style>
@@ -154,6 +153,18 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
  #board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}.tbl td.num,.tbl .acts{text-align:start}}
+@media(max-width:600px){
+ header{padding:10px 12px}
+ header h1{font-size:18px;gap:8px} header h1 svg{width:24px;height:24px}
+ #newBtn{padding:6px 12px;min-height:40px;font-size:15px}
+ .utabs{margin-top:10px;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none}.utabs::-webkit-scrollbar{display:none}
+ .utabs button{flex:none;padding:6px 14px;min-height:40px;font-size:15px}
+ .sum{margin-top:10px;gap:6px}.sum div{padding:6px 10px;border-radius:10px}.sum b{font-size:20px}.sum span{font-size:12px}
+ .sample{font-size:12px;margin-top:6px}
+ main{padding:12px}
+ h2{font-size:17px;margin:18px 0 8px}
+ dialog{width:calc(100% - 16px);max-height:92vh}.db{max-height:78vh}
+}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -328,7 +339,8 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
 {
 const SB_URL='https://vkxeekfpkiqnvirufwcw.supabase.co';
 const SB_KEY='sb_publishable_D8VCxy_Do-xuHtMOEdEJ4g_-rCT86-w';
-const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const tfetch=(u,o={})=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);if(o.signal){if(o.signal.aborted)c.abort();else o.signal.addEventListener('abort',()=>c.abort())}return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))};
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{global:{fetch:tfetch}});
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const jo=(w,a,b)=>{const c=String(w).trim().slice(-1).charCodeAt(0);return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b)};
@@ -350,9 +362,11 @@ async function run(q){const {data,error}=await q;if(error)throw error;return dat
 async function fetchAll(table,order){const out=[];for(let from=0;;from+=1000){const d=await run(sb.from(table).select('*').order(order,{ascending:true}).range(from,from+999));out.push(...d);if(d.length<1000)break}return out}
 let loading=null;
 let again=false;
+let loadingAt=0;
 async function load(){
- if(loading){again=true;return loading}
- loading=(async()=>{
+ if(loading&&Date.now()-loadingAt<25000){again=true;return loading}
+ loadingAt=Date.now();
+ const mine=loading=(async()=>{
   try{
    const [units,people,items,records]=await Promise.all([fetchAll('units','created_at'),fetchAll('people','created_at'),fetchAll('items','sort'),fetchAll('records','created_at')]);
    S.units=units;S.people=people;S.items=items;S.records=records.map(r=>({...r,date:String(r.date)}));
@@ -362,12 +376,19 @@ async function load(){
   }catch(e){console.error(e);netState(false)}
   render();
  })();
- try{await loading}finally{loading=null}
- if(again){again=false;return load()}
+ try{await mine}finally{if(loading===mine)loading=null}
+ if(again&&!loading){again=false;return load()}
 }
-function netState(ok){$('netBar').hidden=ok;if(!ok)$('netMsg').textContent=navigator.onLine===false?'인터넷 연결이 끊겼어요. 연결되면 자동으로 다시 불러와요.':'서버에서 기록을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.'}
-$('netRetry').onclick=()=>{$('netMsg').textContent='다시 불러오는 중…';if(me)load();else checkMe()};
-addEventListener('offline',()=>netState(false));
+let fails=0,retryT=null;
+function netState(ok){
+ if(ok){fails=0;$('netBar').hidden=true;clearTimeout(retryT);retryT=null;return}
+ fails++;const off=navigator.onLine===false;
+ if(!off&&fails<2){clearTimeout(retryT);retryT=setTimeout(()=>{if(me)load()},5000);return}
+ $('netMsg').textContent=off?'인터넷이 끊겼어요. 연결되면 자동으로 다시 받아요.':'기록을 받지 못했어요. 15초마다 다시 시도해요.';
+ $('netBar').hidden=false;clearTimeout(retryT);retryT=setTimeout(()=>{if(me)load();else checkMe()},15000);
+}
+$('netRetry').onclick=()=>{$('netMsg').textContent='다시 받는 중…';if(me)load();else checkMe()};
+addEventListener('offline',()=>{fails=1;netState(false)});
 addEventListener('online',()=>{if(me)load();else checkMe()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me&&!$('app').hidden)load()});
 setInterval(()=>{if(document.visibilityState==='visible'&&me&&!$('app').hidden)load()},60000);
