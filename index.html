@@ -117,6 +117,11 @@ table.tbl{width:100%;border-collapse:collapse;background:var(--card);border:1px 
 kbd{font:12px/1 inherit;border:1px solid var(--line);border-radius:4px;padding:2px 5px;background:var(--bg)}
 details summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
 .added{font-size:14px;color:var(--mute);margin-top:10px}
+#uSum{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+#uSum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+#uSum b{font-size:20px;display:block}
+.linkish{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+@media print{header .utabs,#newBtn,nav,.noprint,.toast,#roNote,.tbar,#bulkBox,.row:has(#bPeriod){display:none!important}body{background:#fff;color:#000;padding:0}header{background:#fff;color:#000;padding:0 0 8px}#board{display:block}.item{break-inside:avoid;border-color:#999}}
 @media(min-width:900px){
  body{padding-bottom:0}
  nav{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);grid-template-columns:repeat(5,auto);justify-content:start;gap:4px;padding:0 max(16px,calc((100% - 1240px)/2))}
@@ -228,7 +233,9 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
    <div class="field"><label for="bSort">정렬</label><select id="bSort"><option value="net">합계 높은 순</option><option value="minus">벌점 많은 순</option><option value="plus">상점 많은 순</option><option value="name">이름순</option></select></div>
    <div class="field"><label for="bPlt">소대</label><select id="bPlt"></select></div>
   </div>
-  <h2 id="bTitle">인원별 현황</h2>
+  <div id="uSum" class="sum" style="margin:14px 0 0" hidden></div>
+  <div class="row" style="justify-content:space-between;margin-top:8px"><h2 id="bTitle" style="margin:14px 0 10px">인원별 현황</h2>
+   <div class="row noprint"><button class="btn ghost" id="dlCsv" type="button">엑셀 파일로 받기</button><button class="btn ghost" id="printBtn" type="button">인쇄</button></div></div>
   <div class="list" id="board"></div>
  </section>
 
@@ -418,6 +425,8 @@ function renderBoard(){
  const f={net:(a,b)=>b.N-a.N||b.P-a.P,minus:(a,b)=>b.M-a.M,plus:(a,b)=>b.P-a.P,name:(a,b)=>a.p.name.localeCompare(b.p.name,'ko')}[so];
  rows.sort((a,b)=>f(a,b)||a.p.name.localeCompare(b.p.name,'ko'));
  const mx=Math.max(1,...rows.map(r=>r.P+r.M));
+ $('uSum').hidden=S.cur!=='all';
+ if(S.cur==='all'){$('uSum').innerHTML=S.units.map(u=>{const ids=new Set(S.people.filter(p=>p.unit_id===u.id&&p.active!==false).map(p=>p.id));let P=0,M=0;for(const id of ids){const x=t[id];if(x){P+=x.p;M+=x.m}}return `<div><b>${esc(u.name)}</b><span class="mute">${ids.size}명 · 상점 ${P} · 벌점 ${M}</span></div>`}).join('')}
  $('bTitle').textContent=`인원별 현황 · ${{month:'이번 달',last:'지난달',all:'전체'}[per]}`;
  $('board').innerHTML=rows.length?rows.map((r,i)=>`<button type="button" class="item" data-who="${esc(r.p.id)}" style="text-align:left;width:100%">
   <span class="rank">${so==='name'?'':i+1}</span>
@@ -430,7 +439,7 @@ function recLine(r,showWho=true){
  return `<div class="item"><span class="tag ${r.type==='plus'?'p':'m'}">${r.type==='plus'?'상점':'벌점'}</span>
  <span class="who"><b>${showWho?esc(pName(p))+' · ':''}${esc(r.label)}</b><div>${esc(r.date)}${r.by_name?' · '+esc(r.by_name):''}${r.reason?' · '+esc(r.reason):''}</div></span>
  <span class="pt ${r.type==='plus'?'p':'m'}">${r.type==='plus'?'+':'−'}${r.pts}</span>
- ${p&&canEdit(p.unit_id)?`<button type="button" class="x" data-del="${esc(r.id)}" aria-label="이 기록 삭제">✕</button>`:''}</div>`;
+ ${p&&canEdit(p.unit_id)?`<button type="button" class="mini" data-redit="${esc(r.id)}">수정</button><button type="button" class="x" data-del="${esc(r.id)}" aria-label="이 기록 삭제">✕</button>`:''}</div>`;
 }
 const sortRecs=a=>a.sort((x,y)=>y.date.localeCompare(x.date)||String(y.created_at).localeCompare(String(x.created_at)));
 function renderLog(){
@@ -513,12 +522,12 @@ function renderPeople(){
  $('ptbl').tBodies[0].innerHTML=ps.map(p=>{const x=t[p.id]||{p:0,m:0},N=x.p-x.m;return `<tr class="${p.active===false?'old':''}">
   <td>${esc(p.plt||'-')}</td>
   <td>${canEdit(p.unit_id)?`<select class="mini" data-prank="${esc(p.id)}" aria-label="계급">${RANKS.map(r=>`<option${r===p.rank?' selected':''}>${r}</option>`).join('')}</select>`:esc(p.rank)}</td>
-  <td><b>${esc(p.name)}</b>${p.active===false?' <span class="mute">(전역·전출)</span>':''}${S.cur==='all'?`<div class="mute">${esc(unitName(p.unit_id))}</div>`:''}</td>
+  <td>${canEdit(p.unit_id)?`<button type="button" class="linkish" data-pedit="${esc(p.id)}"><b>${esc(p.name)}</b></button>`:`<b>${esc(p.name)}</b>`}${p.active===false?' <span class="mute">(전역·전출)</span>':''}${S.cur==='all'?`<div class="mute">${esc(unitName(p.unit_id))}</div>`:''}</td>
   <td>${esc(p.joined||'-')}</td>
   <td class="num" style="color:var(--plus)">${x.p}</td><td class="num" style="color:var(--minus)">${x.m}</td><td class="num">${N>0?'+':''}${N}</td>
   <td class="acts">${!canEdit(p.unit_id)?'-':`<select class="mini" data-pmove="${esc(p.id)}" aria-label="중대 옮기기">${uOpts(p)}</select> <button type="button" class="mini" data-pact="${esc(p.id)}">${p.active===false?'복귀':'전역·전출'}</button> <button type="button" class="x" data-pdel="${esc(p.id)}" aria-label="인원 삭제" style="min-width:36px;min-height:36px">✕</button>`}</td></tr>`}).join('')||`<tr><td colspan="8" class="empty">${!S.units.length?'설정에서 중대를 먼저 만들어 주세요.':canEditCur()?'인원이 없어요. 신병 추가를 눌러 넣어 주세요.':'보여 줄 인원이 없어요.'}</td></tr>`;
  const act=all.filter(p=>p.active!==false).length;
- $('pFoot').textContent=`${S.cur==='all'?'전체':unitName(S.cur)} 현재 인원 ${act}명${all.length>act?` · 전역·전출 ${all.length-act}명`:''}. 계급과 중대는 표에서 바로 바꿀 수 있어요.`;
+ $('pFoot').textContent=`${S.cur==='all'?'전체':unitName(S.cur)} 현재 인원 ${act}명${all.length>act?` · 전역·전출 ${all.length-act}명`:''}. ${canEditCur()?' 이름을 누르면 소대·이름·전입일을 고칠 수 있어요.':''}`;
 }
 $('qSearch').oninput=renderPeople;$('qPlt').onchange=renderPeople;$('qOld').onchange=renderPeople;
 $('ptbl').addEventListener('change',async e=>{const r=e.target.dataset.prank,m=e.target.dataset.pmove;if(!r&&!m)return;
@@ -579,9 +588,40 @@ $('addItem').onclick=()=>openItem(null);
 async function delItem(id){const it=S.items.find(x=>x.id===id);if(!it)return;
  try{await run(sb.from('items').delete().eq('id',id));await load();toast(`${it.label} 항목을 지웠어요`,()=>run(sb.from('items').insert({id:it.id,type:it.type,label:it.label,pts:it.pts,category:it.category,mode:it.mode,sort:it.sort,created_at:it.created_at})).catch(fail))}catch(err){fail(err)}}
 $('itemList').addEventListener('click',e=>{const ed=e.target.closest('[data-iedit]')?.dataset.iedit;if(ed){openItem(ed);return}const id=e.target.closest('[data-idel]')?.dataset.idel;if(id)delItem(id)});
-$('copyCsv').onclick=async()=>{const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
- const text=[['날짜','중대','소대','계급','이름','구분','분야','항목','점수','사유','부여자'].join(',')].concat(sortRecs(S.records.slice()).map(r=>{const p=pById(r.person_id)||{};return [r.date,unitName(p.unit_id),p.plt,p.rank,p.name,r.type==='plus'?'상점':'벌점',r.category,r.label,r.type==='plus'?r.pts:-r.pts,r.reason,r.by_name].map(q).join(',')})).join('\n');
+$('copyCsv').onclick=async()=>{const text=csvText().slice(1).replace(/\r\n/g,'\n');
  try{await navigator.clipboard.writeText(text);toast('엑셀용 표를 복사했어요. 엑셀이나 구글 시트에 붙여 넣으면 돼요.')}catch(e){$('copyBox').hidden=false;$('copyBox').value=text;$('copyBox').select();toast('아래 칸의 내용을 길게 눌러 복사해 주세요.')}};
+
+function csvText(){const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+ return '\ufeff'+[['날짜','중대','소대','계급','이름','구분','분야','항목','점수','사유','부여자'].join(',')].concat(sortRecs(S.records.filter(r=>{const p=pById(r.person_id);return p&&(S.cur==='all'||p.unit_id===S.cur)})).map(r=>{const p=pById(r.person_id)||{};return [r.date,unitName(p.unit_id),p.plt,p.rank,p.name,r.type==='plus'?'상점':'벌점',r.category,r.label,r.type==='plus'?r.pts:-r.pts,r.reason,r.by_name].map(q).join(',')})).join('\r\n')}
+$('dlCsv').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csvText()],{type:'text/csv;charset=utf-8'}));a.download=`상벌점_${S.cur==='all'?'전체':unitName(S.cur)}_${today()}.csv`;document.body.appendChild(a);a.click();a.remove();toast('엑셀 파일을 받았어요. 엑셀에서 바로 열 수 있어요.')}catch(e){toast('이 화면에서는 내려받기가 막혀 있어요. 설정의 엑셀용 표 복사를 써 주세요.')}};
+$('printBtn').onclick=()=>{try{window.print()}catch(e){toast('이 화면에서는 인쇄가 막혀 있어요.')}};
+document.addEventListener('click',e=>{const id=e.target.closest('[data-redit]')?.dataset.redit;if(id)openRec(id)});
+function openRec(id){const r=S.records.find(x=>x.id===id);if(!r)return;const p=pById(r.person_id);const keep=dlgPid;
+ $('dTitle').textContent=`기록 고치기 · ${pName(p)}`;
+ $('dBody').innerHTML=`<form id="rf" autocomplete="off">
+  <div class="row"><div class="field" style="flex:0 1 130px"><label for="rType">구분</label><select id="rType"><option value="plus"${r.type==='plus'?' selected':''}>상점</option><option value="minus"${r.type==='minus'?' selected':''}>벌점</option></select></div>
+  <div class="field"><label for="rLabel">항목</label><input id="rLabel" value="${esc(r.label)}"></div></div>
+  <div class="row" style="margin-top:10px"><div class="field" style="flex:0 1 120px"><label for="rPts">점수</label><input id="rPts" type="number" inputmode="numeric" min="1" max="99" value="${r.pts}"></div>
+  <div class="field"><label for="rDate">날짜</label><input id="rDate" type="date" value="${esc(r.date)}"></div>
+  <div class="field"><label for="rBy">부여자</label><input id="rBy" value="${esc(r.by_name||'')}"></div></div>
+  <div class="field" style="margin-top:10px"><label for="rReason">사유</label><textarea id="rReason">${esc(r.reason||'')}</textarea></div>
+  <p class="err" id="rErr"></p><button class="btn wide" type="submit">고친 내용 저장</button></form>`;
+ dlgPid=null;
+ $('rf').onsubmit=async ev=>{ev.preventDefault();const row={type:$('rType').value,label:$('rLabel').value.trim(),pts:Math.round(+$('rPts').value),date:$('rDate').value||r.date,by_name:$('rBy').value.trim(),reason:$('rReason').value.trim()};
+  if(!row.label||!(row.pts>0)){$('rErr').textContent='항목과 1점 이상의 점수를 넣어 주세요.';return}
+  const old={type:r.type,label:r.label,pts:r.pts,date:r.date,by_name:r.by_name,reason:r.reason};
+  try{await run(sb.from('records').update(row).eq('id',id));if(keep){dlgPid=keep}else $('dlg').close();await load();if(keep)fillPerson();toast('기록을 고쳤어요',()=>run(sb.from('records').update(old).eq('id',id)).catch(fail))}catch(e){fail(e)}};
+ if(!$('dlg').open)$('dlg').showModal();setTimeout(()=>$('rPts').focus(),30);
+}
+$('ptbl').addEventListener('click',e=>{const id=e.target.closest('[data-pedit]')?.dataset.pedit;if(!id)return;const p=pById(id);dlgPid=null;
+ $('dTitle').textContent='인원 정보 고치기';
+ $('dBody').innerHTML=`<form id="pf" autocomplete="off"><div class="row"><div class="field"><label for="ePlt">소대</label><input id="ePlt" list="pltList2" value="${esc(p.plt||'')}"><datalist id="pltList2">${plts(S.people).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
+  <div class="field"><label for="eRank">계급</label><select id="eRank">${RANKS.map(r=>`<option${r===p.rank?' selected':''}>${r}</option>`).join('')}</select></div></div>
+  <div class="row" style="margin-top:10px"><div class="field"><label for="eName">이름</label><input id="eName" value="${esc(p.name)}"></div><div class="field"><label for="eJoined">전입일</label><input id="eJoined" type="date" value="${esc(p.joined||'')}"></div></div>
+  <p class="err" id="eErr"></p><button class="btn wide" type="submit">저장</button></form>`;
+ $('pf').onsubmit=async ev=>{ev.preventDefault();const row={plt:$('ePlt').value.trim(),rank:$('eRank').value,name:$('eName').value.trim(),joined:$('eJoined').value||null};if(!row.name){$('eErr').textContent='이름을 넣어 주세요.';return}
+  const old={plt:p.plt,rank:p.rank,name:p.name,joined:p.joined};try{await run(sb.from('people').update(row).eq('id',id));$('dlg').close();await load();toast(`${row.name} 정보를 고쳤어요`,()=>run(sb.from('people').update(old).eq('id',id)).catch(fail))}catch(e){fail(e)}};
+ $('dlg').showModal();setTimeout(()=>$('eName').focus(),30)});
 
 document.addEventListener('keydown',e=>{if($('app').hidden||$('dlg').open||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
  const k={'1':'add','2':'board','3':'people','4':'log','5':'set'}[e.key];if(k){if(k!=='add'||canEditCur())showTab(k);e.preventDefault()}else if(e.key==='n'||e.key==='ㅜ'){openNew();e.preventDefault()}});
