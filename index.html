@@ -81,6 +81,9 @@ nav button.on svg{color:var(--olive2)}
 .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#1d2014;color:#f4f2ea;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 24px);z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .toast[hidden]{display:none}
 .toast button{border:0;background:transparent;color:var(--sand);font-weight:700;min-height:40px;padding:0 6px}
+.netbar{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#c0362c;color:#fff;border-radius:10px;padding:8px 12px;margin-top:10px;font-size:14px}
+.netbar .mini{background:#fff;color:#c0362c;border:0;font-weight:700}
+@media(max-width:600px){header{padding:12px 12px 12px}header h1{font-size:19px}.sum b{font-size:24px}.sum div{padding:8px 10px}.utabs{margin-top:10px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.utabs button{flex:none}main{padding:12px}dialog{width:calc(100% - 16px);max-height:92vh}.db{max-height:78vh}#newBtn{padding:8px 12px;min-height:40px}.sample{font-size:12px}}
 dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 .dh{background:var(--olive);color:#f4f2ea;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
@@ -167,6 +170,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
    <div class="m"><b id="sM">0</b><span>이번 달 벌점</span></div>
   </div>
   <p class="sample sync" id="syncNote"></p>
+  <div class="netbar" id="netBar" hidden role="alert"><span id="netMsg">인터넷 연결이 끊겼어요. 연결되면 자동으로 다시 불러와요.</span><button type="button" class="mini" id="netRetry">다시 시도</button></div>
  </div>
 </header>
 
@@ -345,21 +349,30 @@ async function run(q){const {data,error}=await q;if(error)throw error;return dat
 
 async function fetchAll(table,order){const out=[];for(let from=0;;from+=1000){const d=await run(sb.from(table).select('*').order(order,{ascending:true}).range(from,from+999));out.push(...d);if(d.length<1000)break}return out}
 let loading=null;
+let again=false;
 async function load(){
- if(loading)return loading;
+ if(loading){again=true;return loading}
  loading=(async()=>{
   try{
    const [units,people,items,records]=await Promise.all([fetchAll('units','created_at'),fetchAll('people','created_at'),fetchAll('items','sort'),fetchAll('records','created_at')]);
    S.units=units;S.people=people;S.items=items;S.records=records.map(r=>({...r,date:String(r.date)}));
    if(me&&me.role==='admin')S.members=await run(sb.from('members').select('*').order('created_at'));
-   $('syncNote').textContent='모든 간부와 같이 보는 기록이에요. '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' 기준';
-  }catch(e){console.error(e);$('syncNote').textContent='불러오지 못했어요. 인터넷 연결을 확인해 주세요.'}
+   $('syncNote').textContent='PC와 휴대폰이 같은 기록을 봐요. '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+'에 새로 받았어요';
+   netState(true);
+  }catch(e){console.error(e);netState(false)}
   render();
  })();
  try{await loading}finally{loading=null}
+ if(again){again=false;return load()}
 }
+function netState(ok){$('netBar').hidden=ok;if(!ok)$('netMsg').textContent=navigator.onLine===false?'인터넷 연결이 끊겼어요. 연결되면 자동으로 다시 불러와요.':'서버에서 기록을 받지 못했어요. 잠시 뒤 다시 시도해 주세요.'}
+$('netRetry').onclick=()=>{$('netMsg').textContent='다시 불러오는 중…';if(me)load();else checkMe()};
+addEventListener('offline',()=>netState(false));
+addEventListener('online',()=>{if(me)load();else checkMe()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me&&!$('app').hidden)load()});
+setInterval(()=>{if(document.visibilityState==='visible'&&me&&!$('app').hidden)load()},60000);
 let rt=null,rtTimer;
-function listen(){if(rt)return;rt=sb.channel('db').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(rtTimer);rtTimer=setTimeout(load,400)}).subscribe()}
+function listen(){if(rt)return;rt=sb.channel('db').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(rtTimer);rtTimer=setTimeout(load,400)}).subscribe(st=>{if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){const c=rt;rt=null;try{sb.removeChannel(c)}catch(e){}setTimeout(()=>{if(me&&!$('app').hidden)listen()},10000)}})}
 
 // ---------- 로그인 ----------
 function authMode(){ $('aTitle').textContent=signup?'가입하기':'로그인';$('aNameF').hidden=!signup;$('aGo').textContent=signup?'가입하기':'로그인';$('aSwitch').textContent=signup?'이미 계정이 있으면 로그인':'처음이면 가입하기';$('aPw').autocomplete=signup?'new-password':'current-password';$('aErr').textContent=''}
@@ -371,15 +384,16 @@ $('aGo').onclick=async()=>{
  $('aGo').disabled=true;$('aErr').textContent='';
  try{
   if(signup){const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
-   if(!data.session){$('aErr').textContent='인증 메일을 보냈어요. 메일의 링크를 누른 뒤 여기서 로그인해 주세요.';signup=false;authMode();$('aErr').textContent='인증 메일을 보냈어요. 메일의 링크를 누른 뒤 여기서 로그인해 주세요.'}}
+   if(!data.session){signup=false;authMode();$('aErr').textContent='인증 메일을 보냈어요. 메일의 링크를 누르면 빈 화면이나 오류가 떠도 인증은 끝나요. 이 앱으로 돌아와 로그인해 주세요.'}}
   else{const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error}
- }catch(e){$('aErr').textContent=/Invalid login/i.test(e.message)?'이메일이나 비밀번호가 맞지 않아요.':/not confirmed/i.test(e.message)?'메일 인증을 먼저 해 주세요. 받은편지함을 확인해 주세요.':/already registered/i.test(e.message)?'이미 가입된 이메일이에요. 로그인해 주세요.':'안 됐어요: '+e.message}
+ }catch(e){$('aErr').textContent=/Invalid login/i.test(e.message)?'이메일이나 비밀번호가 맞지 않아요.':/not confirmed/i.test(e.message)?'메일 인증을 먼저 해 주세요. 받은편지함을 확인해 주세요.':/already registered/i.test(e.message)?'이미 가입된 이메일이에요. 로그인해 주세요.':/rate limit/i.test(e.message)?'가입 메일을 짧은 시간에 너무 많이 보내서 잠시 막혔어요. 1시간쯤 뒤에 다시 해 주세요.':/fetch|network|Failed/i.test(e.message)?'서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.':'안 됐어요: '+e.message}
  $('aGo').disabled=false;$('aPw').value='';
 };
 async function checkMe(){
- const {data:{session}}=await sb.auth.getSession();
+ let session=null;try{session=(await sb.auth.getSession()).data.session}catch(e){}
  if(!session){me=null;show('auth');return}
  const {data,error}=await sb.from('members').select('*').eq('user_id',session.user.id).maybeSingle();
+ if(error&&!data){show('auth');$('aErr').textContent='서버에 연결하지 못했어요. 인터넷을 확인하고 아래 다시 시도를 눌러 주세요.';netState(false);return}
  me=data||null;
  if(error||!me||!me.approved){show('wait');return}
  if(!$('fBy').value)$('fBy').value=pref.get('by')||me.display_name||'';
@@ -511,7 +525,10 @@ function renderSet(){
  $('meLine').textContent=me?`${me.display_name||''} (${me.email}) 계정으로 로그인했어요.`:'';
 }
 function render(){renderHeader();({add:renderAdd,board:renderBoard,people:renderPeople,log:renderLog,set:renderSet})[tab]();if($('dlg').open)fillPerson()}
-function showTab(t){tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));for(const s of ['add','board','people','log','set'])$('tab-'+s).hidden=s!==t;render();scrollTo(0,0)}
+function showTab(t,fromHash){if(!fromHash&&location.hash!=='#'+t){try{location.hash=t}catch(e){}}tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));for(const s of ['add','board','people','log','set'])$('tab-'+s).hidden=s!==t;render();scrollTo(0,0)}
+{const dg=$('dlg'),sm=dg.showModal.bind(dg);dg.showModal=()=>{sm();if(location.hash!=='#dlg'){try{location.hash='dlg'}catch(e){}}};
+ dg.addEventListener('close',()=>{if(location.hash==='#dlg'){try{history.replaceState(null,'','#'+tab)}catch(e){}}})}
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t==='dlg')return;if($('dlg').open){$('dlg').close();return}if(['add','board','people','log','set'].includes(t)&&t!==tab&&!$('app').hidden){if(t==='add'&&!canEditCur())return;showTab(t,true)}});
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)};
 $('utabs').onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;S.cur=b.dataset.u;pref.set('cur',S.cur);sel.clear();render()};
 
@@ -657,7 +674,9 @@ $('copyCsv').onclick=async()=>{const text=csvText().slice(1).replace(/\r\n/g,'\n
 
 function csvText(){const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
  return '\ufeff'+[['날짜','중대','소대','계급','이름','구분','분야','항목','점수','사유','부여자'].join(',')].concat(sortRecs(S.records.filter(r=>{const p=pById(r.person_id);return p&&(S.cur==='all'||p.unit_id===S.cur)})).map(r=>{const p=pById(r.person_id)||{};return [r.date,unitName(p.unit_id),p.plt,p.rank,p.name,r.type==='plus'?'상점':'벌점',r.category,r.label,r.type==='plus'?r.pts:-r.pts,r.reason,r.by_name].map(q).join(',')})).join('\r\n')}
-$('dlCsv').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csvText()],{type:'text/csv;charset=utf-8'}));a.download=`상벌점_${S.cur==='all'?'전체':unitName(S.cur)}_${today()}.csv`;document.body.appendChild(a);a.click();a.remove();toast('엑셀 파일을 받았어요. 엑셀에서 바로 열 수 있어요.')}catch(e){toast('이 화면에서는 내려받기가 막혀 있어요. 설정의 엑셀용 표 복사를 써 주세요.')}};
+const IN_APP=/SangbeolApp/.test(navigator.userAgent);
+if(IN_APP){$('printBtn').hidden=true;$('dlCsv').textContent='엑셀용 표 복사'}
+$('dlCsv').onclick=()=>{if(IN_APP){$('copyCsv').click();return}try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csvText()],{type:'text/csv;charset=utf-8'}));a.download=`상벌점_${S.cur==='all'?'전체':unitName(S.cur)}_${today()}.csv`;document.body.appendChild(a);a.click();a.remove();toast('엑셀 파일을 받았어요. 엑셀에서 바로 열 수 있어요.')}catch(e){toast('이 화면에서는 내려받기가 막혀 있어요. 설정의 엑셀용 표 복사를 써 주세요.')}};
 $('printBtn').onclick=()=>{try{window.print()}catch(e){toast('이 화면에서는 인쇄가 막혀 있어요.')}};
 document.addEventListener('click',e=>{const id=e.target.closest('[data-redit]')?.dataset.redit;if(id)openRec(id)});
 function openRec(id){const r=S.records.find(x=>x.id===id);if(!r)return;const p=pById(r.person_id);const keep=dlgPid;

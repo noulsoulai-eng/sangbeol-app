@@ -1,0 +1,4 @@
+android/keys/
+*.pem
+*.apk
+*.exe
