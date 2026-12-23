@@ -197,8 +197,8 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
   <button class="btn ghost wide" id="aSwitch" type="button" style="margin-top:8px">처음이면 가입하기</button>
  </div>
  <div class="card" id="waitCard" hidden>
-  <h2 style="margin-top:0">승인을 기다리는 중</h2>
-  <p>관리자가 승인하면 바로 쓸 수 있어요. 승인된 뒤 아래 버튼을 눌러 주세요.</p>
+  <h2 style="margin-top:0" id="wTitle">승인을 기다리는 중</h2>
+  <p id="wText">관리자가 승인하면 바로 쓸 수 있어요. 승인된 뒤 아래 버튼을 눌러 주세요.</p>
   <button class="btn wide" id="wRetry" type="button">다시 확인</button>
   <button class="btn ghost wide" id="wOut" type="button" style="margin-top:8px">로그아웃</button>
  </div>
@@ -332,6 +332,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
 </div>
 
 <div class="toast" id="toast" hidden role="status"><span id="toastMsg"></span><button type="button" id="toastBtn">되돌리기</button></div>
+<dialog id="cfm"><div class="dh"><h3 id="cTitle"></h3></div><div class="db"><p id="cText" style="margin-top:0"></p><div class="row"><button class="btn danger" type="button" id="cOk" style="flex:1"></button><button class="btn ghost" type="button" id="cNo" style="flex:1">취소</button></div></div></dialog>
 <dialog id="dlg"><div class="dh"><h3 id="dTitle"></h3><button class="x" type="button" id="dClose" aria-label="닫기">✕</button></div><div class="db" id="dBody"></div></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
@@ -356,7 +357,7 @@ let me=null,sel=new Set(),type='plus',tab='add',undoFn=null,tTimer,signup=false;
 
 function toast(msg,undo){$('toastMsg').textContent=msg;undoFn=undo||null;$('toastBtn').hidden=!undo;$('toast').hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>{$('toast').hidden=true;undoFn=null},6000)}
 $('toastBtn').onclick=async()=>{const f=undoFn;undoFn=null;$('toast').hidden=true;if(f){await f();await load()}};
-const fail=(e)=>{console.error(e);toast('저장하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.')};
+const fail=(e)=>{console.error(e);const t=String(e&&e.message||'');toast(/마지막 남은 관리자|자기 계정|관리자만/.test(t)?t:'저장하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.')};
 async function run(q){const {data,error}=await q;if(error)throw error;return data}
 
 async function fetchAll(table,order){const out=[];for(let from=0;;from+=1000){const d=await run(sb.from(table).select('*').order(order,{ascending:true}).range(from,from+999));out.push(...d);if(d.length<1000)break}return out}
@@ -416,7 +417,7 @@ async function checkMe(){
  const {data,error}=await sb.from('members').select('*').eq('user_id',session.user.id).maybeSingle();
  if(error&&!data){show('auth');$('aErr').textContent='서버에 연결하지 못했어요. 인터넷을 확인하고 아래 다시 시도를 눌러 주세요.';netState(false);return}
  me=data||null;
- if(error||!me||!me.approved){show('wait');return}
+ if(error||!me||!me.approved||me.blocked){const bl=me&&me.blocked;$('wTitle').textContent=bl?'사용이 막힌 계정이에요':'승인을 기다리는 중';$('wText').textContent=bl?'관리자가 이 계정의 사용을 막았어요. 필요하면 관리자에게 차단 해제를 요청해 주세요.':'관리자가 승인하면 바로 쓸 수 있어요. 승인된 뒤 아래 버튼을 눌러 주세요.';show('wait');return}
  if(!$('fBy').value)$('fBy').value=pref.get('by')||me.display_name||'';
  show('app');listen();if(!(me.role==='admin'||me.role==='officer')&&tab==='add')showTab('board');await load();
 }
@@ -538,7 +539,19 @@ function renderLog(){
 function renderSet(){
  $('adminBox').hidden=!isAdmin();$('unitBox').hidden=!isAdmin();$('addItem').hidden=!isAdmin();
  $('itemNote').textContent=isAdmin()?'항목을 고치거나 지워도 이미 준 상벌점 기록은 그대로 남아요.':'항목은 관리자만 고칠 수 있어요.';
- if(me&&me.role==='admin')$('memberList').innerHTML=S.members.map(m=>`<div class="item"><span class="who"><b>${esc(m.display_name||'(이름 없음)')}</b><div>${esc(m.email)}${m.approved?'':' · <b style="color:var(--minus)">승인 대기</b>'}</div></span>${m.user_id===me.user_id?`<span class="mini">${ROLE[m.role]}</span>`:`<select class="mini" data-mrole="${esc(m.user_id)}" aria-label="권한">${Object.entries(ROLE).map(([k,v])=>`<option value="${k}"${k===m.role?' selected':''}>${v}</option>`).join('')}</select>`}<select class="mini" data-munit="${esc(m.user_id)}" aria-label="소속 중대"><option value="">소속 중대 없음</option>${S.units.map(u=>`<option value="${esc(u.id)}"${u.id===m.unit_id?' selected':''}>${esc(u.name)}</option>`).join('')}</select>${m.user_id===me.user_id?'<span class="mute">나</span>':m.approved?`<button type="button" class="btn ghost" data-mapprove="${esc(m.user_id)}" data-v="0">승인 취소</button>`:`<button type="button" class="btn" data-mapprove="${esc(m.user_id)}" data-v="1">승인</button>`}</div>`).join('');
+ if(isAdmin()){
+  const st=m=>m.blocked?'blocked':m.approved?'active':'pending';
+  const uSel=m=>`<select class="mini" data-munit="${esc(m.user_id)}" aria-label="소속 중대"><option value="">소속 중대 없음</option>${S.units.map(u=>`<option value="${esc(u.id)}"${u.id===m.unit_id?' selected':''}>${esc(u.name)}</option>`).join('')}</select>`;
+  const rSel=m=>`<select class="mini" data-mrole="${esc(m.user_id)}" aria-label="권한">${Object.entries(ROLE).map(([k,v])=>`<option value="${k}"${k===m.role?' selected':''}>${v}</option>`).join('')}</select>`;
+  const who=m=>`<span class="who"><b>${esc(m.display_name||'(이름 없음)')}</b><div>${esc(m.email)}</div></span>`;
+  const row=m=>{const me1=m.user_id===me.user_id,k=st(m);
+   if(k==='pending')return `<div class="item">${who(m)}${rSel(m)}${uSel(m)}<button type="button" class="btn" data-mact="approve" data-uid="${esc(m.user_id)}">승인</button><button type="button" class="btn ghost" data-mact="reject" data-uid="${esc(m.user_id)}">거절</button></div>`;
+   if(k==='active')return `<div class="item">${who(m)}${me1?`<span class="mini">${ROLE[m.role]} · 나</span>`:rSel(m)}${uSel(m)}${me1?'':`<button type="button" class="btn ghost" data-mact="kick" data-uid="${esc(m.user_id)}">내보내기</button>`}</div>`;
+   return `<div class="item">${who(m)}<button type="button" class="btn ghost" data-mact="unblock" data-uid="${esc(m.user_id)}">차단 해제</button><button type="button" class="btn danger" data-mact="remove" data-uid="${esc(m.user_id)}">계정 지우기</button></div>`};
+  const grp=(k,t,empty)=>{const ms=S.members.filter(m=>st(m)===k);return `<p class="cat">${t} · ${ms.length}명</p><div class="list">${ms.map(row).join('')||`<p class="mute">${empty}</p>`}</div>`};
+  const nb=S.members.filter(m=>st(m)==='blocked').length;
+  $('memberList').innerHTML=grp('pending','승인 대기','기다리는 사람이 없어요.')+grp('active','쓰고 있는 사람','')+(nb?`<details style="margin-top:10px"><summary>막은 계정 ${nb}명</summary>${grp('blocked','막은 계정','')}</details>`:'');
+ }
  $('unitList').innerHTML=S.units.map(u=>{const n=S.people.filter(p=>p.unit_id===u.id).length;return `<div class="item"><span class="who"><input value="${esc(u.name)}" data-uname="${esc(u.id)}" aria-label="중대 이름"><div>${n}명</div></span><button type="button" class="x" data-udel="${esc(u.id)}" aria-label="중대 삭제">✕</button></div>`}).join('')||'<p class="mute">중대가 없어요. 아래에서 만들어 주세요.</p>';
  const icats=[...new Set(S.items.map(i=>i.category))];
  $('catList').innerHTML=icats.map(c=>`<option value="${esc(c)}">`).join('');
@@ -608,8 +621,17 @@ $('lSearch').oninput=renderLog;['lType','lPeriod','lCat'].forEach(i=>$(i).onchan
 
 // ---------- 설정 ----------
 $('memberList').addEventListener('change',async e=>{const id=e.target.dataset.munit,rid=e.target.dataset.mrole;if(!id&&!rid)return;
- try{if(rid){await run(sb.from('members').update({role:e.target.value}).eq('user_id',rid));toast(`권한을 ${ROLE[e.target.value]}(으)로 바꿨어요`)}else{await run(sb.from('members').update({unit_id:e.target.value||null}).eq('user_id',id));if(me.user_id===id)me.unit_id=e.target.value||null;toast('소속 중대를 바꿨어요')}await load()}catch(err){fail(err)}});
-$('memberList').addEventListener('click',async e=>{const b=e.target.closest('[data-mapprove]');if(!b)return;try{await run(sb.from('members').update({approved:b.dataset.v==='1'}).eq('user_id',b.dataset.mapprove));await load();toast(b.dataset.v==='1'?'승인했어요':'승인을 취소했어요')}catch(err){fail(err)}});
+ try{if(rid){await run(sb.from('members').update({role:e.target.value}).eq('user_id',rid));toast(`권한을 ${jo(ROLE[e.target.value],'으로','로')} 바꿨어요`)}else{await run(sb.from('members').update({unit_id:e.target.value||null}).eq('user_id',id));if(me.user_id===id)me.unit_id=e.target.value||null;toast('소속 중대를 바꿨어요')}await load()}catch(err){fail(err)}});
+function ask(title,text,ok){return new Promise(res=>{const d=$('cfm');$('cTitle').textContent=title;$('cText').textContent=text;$('cOk').textContent=ok;
+ const done=v=>{$('cOk').onclick=$('cNo').onclick=null;d.close();res(v)};$('cOk').onclick=()=>done(true);$('cNo').onclick=()=>done(false);d.oncancel=e=>{e.preventDefault();done(false)};d.showModal()})}
+$('memberList').addEventListener('click',async e=>{const b=e.target.closest('[data-mact]');if(!b)return;const uid=b.dataset.uid,act=b.dataset.mact,m=S.members.find(x=>x.user_id===uid);if(!m)return;const nm=m.display_name||m.email;
+ try{
+  if(act==='approve'){await run(sb.from('members').update({approved:true,blocked:false}).eq('user_id',uid));toast(`${jo(nm,'을','를')} 승인했어요`)}
+  else if(act==='reject'){if(!await ask('가입 요청 거절',`${nm}의 가입 요청을 거절할까요? 이 계정은 막은 계정으로 옮겨지고, 다시 가입해도 목록에 뜨지 않아요.`,'거절하기'))return;await run(sb.from('members').update({approved:false,blocked:true}).eq('user_id',uid));toast(`${nm}의 가입 요청을 거절했어요`)}
+  else if(act==='kick'){if(!await ask('내보내기',`${jo(nm,'을','를')} 내보낼까요? 바로 기록을 볼 수 없게 돼요. 이 사람이 준 상벌점 기록은 그대로 남아요.`,'내보내기'))return;await run(sb.from('members').update({approved:false,blocked:true}).eq('user_id',uid));toast(`${jo(nm,'을','를')} 내보냈어요`)}
+  else if(act==='unblock'){await run(sb.from('members').update({blocked:false,approved:false}).eq('user_id',uid));toast(`${nm}의 차단을 풀었어요. 승인 대기로 옮겼어요`)}
+  else if(act==='remove'){if(!await ask('계정 지우기',`${nm} 계정을 완전히 지울까요? 되돌릴 수 없어요. 이 사람이 준 상벌점 기록은 그대로 남아요.`,'계정 지우기'))return;await run(sb.rpc('admin_remove_member',{target:uid}));toast(`${nm} 계정을 지웠어요`)}
+  await load()}catch(err){console.error(err);const t=String(err&&err.message||'');toast(/마지막 남은 관리자|자기 계정|관리자만/.test(t)?t:'바꾸지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.');await load()}});
 $('addUnit').onclick=async()=>{const name=$('newUnit').value.trim();if(!name)return;try{const [u]=await run(sb.from('units').insert({name}).select());S.cur=u.id;pref.set('cur',u.id);$('newUnit').value='';await load()}catch(e){fail(e)}};
 $('unitList').addEventListener('change',async e=>{const id=e.target.dataset.uname;if(!id)return;const name=e.target.value.trim();if(!name)return;try{await run(sb.from('units').update({name}).eq('id',id));await load()}catch(err){fail(err)}});
 $('unitList').addEventListener('click',async e=>{const id=e.target.closest('[data-udel]')?.dataset.udel;if(!id)return;

@@ -13,7 +13,7 @@ KEYDIR = sys.argv[4]       # where the signing key lives (made once, reused)
 
 PKG = 'kr.sangbeol.app'
 LABEL = '중대 상벌점'
-VERSION_CODE, VERSION_NAME = 2, '1.1'
+VERSION_CODE, VERSION_NAME = 3, '1.2'
 
 A = dict(theme=0x1010000, label=0x1010001, icon=0x1010002, name=0x1010003, exported=0x1010010,
          configChanges=0x101001f, minSdkVersion=0x101020c, versionCode=0x101021b, versionName=0x101021c,
