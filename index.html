@@ -353,6 +353,7 @@ dialog{border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 details.bfilt>summary{list-style:none}details.bfilt>summary::-webkit-details-marker{display:none}details.bfilt>summary::before{content:'▸';margin-right:6px}details.bfilt[open]>summary::before{content:'▾'}
 #sumBox{display:none!important}
 .rolehelp{margin:0 0 4px;padding-left:18px;line-height:1.6}.rolehelp li{margin:2px 0}
+#newBtn,#newBtn2{display:none!important}.joinbox{border-left:4px solid var(--accent,#5b6b2f)}.jrow{flex-wrap:wrap;gap:8px}.jrow select{min-height:40px}
 /* 로그인 첫 화면 */
 body.on-auth header{display:none}
 #auth{padding-top:28px}
@@ -480,6 +481,11 @@ body.on-auth header{display:none}
  </section>
 
  <section id="tab-people" hidden>
+  <div class="card joinbox" id="joinBox" hidden>
+   <h3 style="margin:0 0 4px">가입 신청한 병사 · <span id="joinN">0</span>명</h3>
+   <p class="mute" style="margin:0 0 8px">소대를 정하고 승인하면 명단에 들어가고, 그 병사는 자기 점수를 볼 수 있어요. 이미 명단에 있는 병사라면 '기존 명단과 연결'에서 골라 주세요.</p>
+   <div class="list" id="joinList"></div>
+  </div>
   <div class="tbar">
    <div class="field grow"><label for="qSearch">이름 검색</label><input id="qSearch" type="search" placeholder="이름"></div>
    <div class="field" style="flex:0 1 150px"><label for="qPlt">소대</label><select id="qPlt"></select></div>
@@ -489,8 +495,8 @@ body.on-auth header{display:none}
   <div class="scroll"><table class="tbl stack" id="ptbl"><thead><tr><th>소대</th><th>계급</th><th>이름</th><th>전입일</th><th>상점</th><th>벌점</th><th>합계</th><th>관리</th></tr></thead><tbody></tbody></table></div>
   <p class="mute" id="pFoot"></p>
   <details class="card" id="bulkBox" style="margin-top:14px;padding:4px 14px 14px">
-   <summary>여러 명 한꺼번에 추가</summary>
-   <p class="mute" style="margin-top:0">지금 보고 있는 중대에 들어가요. 한 줄에 한 명씩 "소대 계급 이름"으로 붙여 넣으세요. 계급을 빼면 이병으로 들어가요.</p>
+   <summary>가입 안 한 인원 추가 (여러 명 붙여넣기)</summary>
+   <p class="mute" style="margin-top:0">지금 보고 있는 중대에 들어가요. 한 줄에 한 명씩 "소대 계급 이름"으로 붙여 넣으세요. 계급을 빼면 이병으로 들어가요. 폰이 없거나 아직 가입하지 않은 병사도 이렇게 넣으면 점수를 줄 수 있어요. 가입한 병사는 위의 가입 신청에서 승인하면 돼요.</p>
    <textarea id="bulk" placeholder="1소대 이병 홍길동&#10;2소대 일병 김철수" aria-label="여러 명 한꺼번에 추가"></textarea>
    <button class="btn ghost wide" id="addBulk" type="button" style="margin-top:8px">붙여 넣은 인원 추가</button>
   </details>
@@ -592,7 +598,7 @@ body.on-auth header{display:none}
  <button type="button" data-tab="req" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>신청함<span class="badge" id="reqBadge" hidden></span></button>
  <button type="button" data-tab="add" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>기록</button>
  <button type="button" data-tab="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>현황</button>
- <button type="button" data-tab="people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 010 6.4M18.5 14.8c1.6.9 2.6 2.6 3 5.2"/></svg>인원</button>
+ <button type="button" data-tab="people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 010 6.4M18.5 14.8c1.6.9 2.6 2.6 3 5.2"/></svg>인원<span class="badge" id="pplBadge" hidden></span></button>
  <button type="button" data-tab="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h0M4 12h0M4 18h0"/></svg>내역</button>
  <button type="button" data-tab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>설정<span class="badge" id="setBadge" hidden></span></button>
 </nav>
@@ -646,6 +652,7 @@ async function load(){
    const [units,people,items,records]=await Promise.all([fetchAll('units','created_at'),fetchAll('people','created_at'),fetchAll('items','sort'),fetchAll('records','created_at')]);
    S.units=units;S.people=people;S.items=items;S.records=records.map(r=>({...r,date:String(r.date)}));
    if(me&&me.role==='admin')S.members=await run(sb.from('members').select('*').order('created_at'));
+   S.joins=[];if(me&&me.approved&&['admin','officer','plt_officer'].includes(me.role)){try{S.joins=await run(sb.rpc('pending_soldiers'))||[]}catch(e){console.error(e)}}
    S.requests=await run(sb.from('requests').select('*').order('created_at',{ascending:false}).limit(500));
    $('syncNote').textContent='PC와 휴대폰이 같은 기록을 봐요. '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+'에 새로 받았어요';
    netState(true);$('app').classList.remove('loading');
@@ -717,6 +724,7 @@ const curPeople=()=>curAll().filter(p=>p.active!==false);
 let EXT={};try{EXT=JSON.parse(pref.get('ext')||'{}')}catch(e){EXT={}}
 const pById=id=>S.people.find(p=>p.id===id)||EXT[id];
 const unitName=id=>(S.units.find(u=>u.id===id)||{}).name||'';
+const isSolSignup=m=>m.kind==='soldier'||(!m.kind&&['이병','일병','상병','병장'].includes(m.rank));
 const plts=list=>[...new Set(list.map(p=>p.plt).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}));
 const pName=p=>p?`${p.rank} ${p.name}${p.ext?` (${p.unit_name}${p.plt?' '+p.plt:''})`:''}`:'(삭제된 인원)';
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
@@ -735,7 +743,7 @@ const ptsText=i=>i.mode==='upto'?i.pts+'점 이내':i.mode==='per'?'장당 '+i.p
 function renderHeader(){
  const sol=isSoldier();
  document.querySelectorAll('nav [data-tab]').forEach(b=>{const t=b.dataset.tab;if(t==='add')return;b.hidden=sol?!(t==='me'||t==='set'):t==='me'?true:t==='req'?!isDuty():false});
- const pend=(S.requests||[]).filter(r=>r.status==='pending').length;const pm=isAdmin()?(S.members||[]).filter(m=>!m.approved&&!m.blocked).length:0;$('setBadge').hidden=!pm;$('setBadge').textContent=pm;$('reqBadge').hidden=!(isDuty()&&pend);$('reqBadge').textContent=pend;
+ const pend=(S.requests||[]).filter(r=>r.status==='pending').length;const pm=isAdmin()?(S.members||[]).filter(m=>!m.approved&&!m.blocked&&!isSolSignup(m)).length:0;const pj=(S.joins||[]).length;$('pplBadge').hidden=!pj;$('pplBadge').textContent=pj;$('setBadge').hidden=!pm;$('setBadge').textContent=pm;$('reqBadge').hidden=!(isDuty()&&pend);$('reqBadge').textContent=pend;
  const sl=$('sN').nextElementSibling;
  $('sumBox').hidden=sol;
  if(sol){$('utabs').hidden=true;$('newBtn').hidden=true;$('roNote').hidden=true;document.querySelector('nav [data-tab=add]').hidden=true;
@@ -996,9 +1004,10 @@ function renderSet(){
    if(k==='pending')return `<div class="item">${who(m)}${rSel(m)}${uSel(m)}${lSel(m)}${pSel(m)}<button type="button" class="btn" data-mact="approve" data-uid="${esc(m.user_id)}">승인</button><button type="button" class="btn ghost" data-mact="reject" data-uid="${esc(m.user_id)}">거절</button></div>`;
    if(k==='active')return `<div class="item">${who(m)}${me1?`<span class="mini">${ROLE[m.role]} · 나</span>`:rSel(m)}${uSel(m)}${lSel(m)}${pSel(m)}${dChk(m)}${me1?'':`<button type="button" class="btn ghost" data-mact="kick" data-uid="${esc(m.user_id)}">내보내기</button>`}</div>`;
    return `<div class="item">${who(m)}<button type="button" class="btn ghost" data-mact="unblock" data-uid="${esc(m.user_id)}">차단 해제</button><button type="button" class="btn danger" data-mact="remove" data-uid="${esc(m.user_id)}">계정 지우기</button></div>`};
-  const grp=(k,t,empty)=>{const ms=S.members.filter(m=>st(m)===k);return `<p class="cat">${t} · ${ms.length}명</p><div class="list">${ms.map(row).join('')||`<p class="mute">${empty}</p>`}</div>`};
+  const grp=(k,t,empty)=>{const ms=S.members.filter(m=>st(m)===k&&!(k==='pending'&&isSolSignup(m)));return `<p class="cat">${t} · ${ms.length}명</p><div class="list">${ms.map(row).join('')||`<p class="mute">${empty}</p>`}</div>`};
   const nb=S.members.filter(m=>st(m)==='blocked').length;
-  $('memberList').innerHTML=grp('pending','승인 대기','기다리는 사람이 없어요.')+grp('active','쓰고 있는 사람','')+(nb?`<details style="margin-top:10px"><summary>막은 계정 ${nb}명</summary>${grp('blocked','막은 계정','')}</details>`:'');
+  const nsj=S.members.filter(m=>st(m)==='pending'&&isSolSignup(m)).length;
+  $('memberList').innerHTML=(nsj?`<p class="mute">병사 가입 신청 ${nsj}명은 <button type="button" class="mini" data-gotab="people">인원 탭</button> 맨 위에서 소대를 정해 승인해요.</p>`:'')+grp('pending','간부 승인 대기','기다리는 간부가 없어요.')+grp('active','쓰고 있는 사람','')+(nb?`<details style="margin-top:10px"><summary>막은 계정 ${nb}명</summary>${grp('blocked','막은 계정','')}</details>`:'');
  }
  $('unitList').innerHTML=S.units.map(u=>{const n=S.people.filter(p=>p.unit_id===u.id).length;return `<div class="item"><span class="who"><input value="${esc(u.name)}" data-uname="${esc(u.id)}" aria-label="중대 이름"><div>${n}명</div></span><button type="button" class="x" data-udel="${esc(u.id)}" aria-label="중대 삭제">✕</button></div>`}).join('')||'<p class="mute">중대가 없어요. 아래에서 만들어 주세요.</p>';
  const icats=[...new Set(S.items.map(i=>i.category))];
@@ -1132,7 +1141,33 @@ $('unitList').addEventListener('click',async e=>{const id=e.target.closest('[dat
  const n=S.people.filter(p=>p.unit_id===id).length;if(n){toast(`이 중대에 ${n}명이 있어 지울 수 없어요. 인원을 먼저 지워 주세요.`);return}
  const u=S.units.find(x=>x.id===id);try{await run(sb.from('units').delete().eq('id',id));await load();toast(`${jo(u.name,'을','를')} 지웠어요`,()=>run(sb.from('units').insert({id:u.id,name:u.name,created_at:u.created_at})).catch(fail))}catch(err){fail(err)}});
 // ---------- 인원 ----------
+const jUnit={};const fdate=d=>{const t=new Date(d);return isNaN(t)?'':t.toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})};
+document.addEventListener('click',e=>{const g=e.target.closest('[data-gotab]');if(g)showTab(g.dataset.gotab)});
+function renderJoins(){const js=S.joins||[],box=$('joinBox');box.hidden=!js.length;$('joinN').textContent=js.length;if(!js.length){$('joinList').innerHTML='';return}
+ const myUnits=isAdmin()?S.units:S.units.filter(u=>u.id===me.unit_id);
+ const defU=(isAdmin()&&S.cur&&S.cur!=='all')?S.cur:(me.unit_id||(myUnits[0]||{}).id||'');
+ $('joinList').innerHTML=js.map(j=>{const u=jUnit[j.user_id]||defU;const ups=S.people.filter(p=>p.unit_id===u&&p.active!==false);const ls=plts(ups);
+  const same=S.people.filter(p=>p.active!==false&&p.name===j.display_name&&(isAdmin()||p.unit_id===me.unit_id));
+  return `<div class="item jrow" data-j="${esc(j.user_id)}"><span class="who"><span class="kb s">병사</span><b>${j.rank?esc(j.rank)+' ':''}${esc(j.display_name||'(이름 없음)')}</b><div>${esc(fdate(j.created_at))} 가입 신청</div></span>
+   ${isAdmin()?`<select class="mini" data-junit aria-label="소속 중대">${myUnits.map(x=>`<option value="${esc(x.id)}"${x.id===u?' selected':''}>${esc(x.name)}</option>`).join('')}</select>`:`<span class="mini">${esc(unitName(u))}</span>`}
+   <select class="mini" data-jplt aria-label="소속 소대">${ls.length?'<option value="">소대 고르기</option>'+ls.map(x=>`<option>${esc(x)}</option>`).join(''):'<option value="">소대 없음</option>'}</select>
+   ${same.length?`<select class="mini" data-jlink aria-label="기존 명단과 연결"><option value="">새로 명단에 넣기</option>${same.map(p=>`<option value="${esc(p.id)}">기존 명단과 연결: ${esc(unitName(p.unit_id))} ${esc(p.plt||'')} ${esc(p.rank)} ${esc(p.name)}</option>`).join('')}</select>`:''}
+   <button type="button" class="btn" data-jok>승인</button><button type="button" class="btn ghost" data-jno>거절</button></div>`}).join('')}
+$('joinList').addEventListener('change',e=>{const r=e.target.closest('[data-j]');if(!r)return;
+ if(e.target.matches('[data-junit]')){jUnit[r.dataset.j]=e.target.value;renderJoins()}
+ else if(e.target.matches('[data-jlink]')){const pl=r.querySelector('[data-jplt]');pl.disabled=!!e.target.value}});
+$('joinList').addEventListener('click',async e=>{const b=e.target.closest('[data-jok],[data-jno]');if(!b)return;const r=b.closest('[data-j]'),uid=r.dataset.j,j=(S.joins||[]).find(x=>x.user_id===uid);if(!j)return;
+ const nm=[j.rank,j.display_name].filter(Boolean).join(' ');
+ try{
+  if(b.matches('[data-jno]')){if(!await ask('가입 신청 거절',`${nm}의 가입 신청을 거절할까요? 잘못 거절했다면 그 병사가 '다시 가입 요청하기'를 누를 수 있어요.`,'거절하기',{danger:true}))return;
+   await run(sb.rpc('reject_soldier',{target:uid}));toast(`${nm}의 가입 신청을 거절했어요`)}
+  else{const ln=r.querySelector('[data-jlink]'),link=ln?ln.value:'',u=r.querySelector('[data-junit]')?r.querySelector('[data-junit]').value:(jUnit[uid]||me.unit_id),pl=r.querySelector('[data-jplt]');
+   if(!link&&pl.options.length>1&&!pl.value){toast('소속 소대를 골라 주세요');pl.focus();return}
+   b.disabled=true;await run(sb.rpc('approve_soldier',{target:uid,unit:u,plt:link?'':pl.value,person:link||null}));
+   toast(link?`${jo(nm,'을','를')} 기존 명단과 연결하고 승인했어요`:`${jo(nm,'을','를')} ${pl.value||unitName(u)} 명단에 넣고 승인했어요`)}
+  await load()}catch(err){fail(err);b.disabled=false}});
 function renderPeople(){
+ renderJoins();
  const all=curAll();pltOptions($('qPlt'),all);
  const q=$('qSearch').value.trim(),pl=$('qPlt').value,old=$('qOld').checked,t=tallies('all');
  const ps=all.filter(p=>(old||p.active!==false)&&(!pl||p.plt===pl)&&nameMatch(p.name,q)).sort((a,b)=>(a.active===false)-(b.active===false)||(a.plt||'').localeCompare(b.plt||'','ko',{numeric:true})||RANKS.indexOf(b.rank)-RANKS.indexOf(a.rank)||a.name.localeCompare(b.name,'ko'));
@@ -1268,8 +1303,8 @@ $('ptbl').addEventListener('click',e=>{const id=e.target.closest('[data-pedit]')
 
 document.addEventListener('keydown',e=>{if($('app').hidden||$('dlg').open||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='/'){const f={add:'pSearch',board:'bSearch',people:'qSearch',log:'lSearch'}[tab];if(f){$(f).focus();e.preventDefault()}return}
- if(e.key==='?'){toast('단축키: 1~5 화면 이동, / 검색, n 신병 추가, 검색칸에서 Enter 선택, Ctrl+Enter 기록');e.preventDefault();return}
- const k={'1':'add','2':'board','3':'people','4':'log','5':'set'}[e.key];if(k&&isSoldier())return;if(k){if(k!=='add'||canEditCur())showTab(k);e.preventDefault()}else if(e.key==='n'||e.key==='ㅜ'){openNew();e.preventDefault()}});
+ if(e.key==='?'){toast('단축키: 1~5 화면 이동, / 검색, 검색칸에서 Enter 선택, Ctrl+Enter 기록');e.preventDefault();return}
+ const k={'1':'add','2':'board','3':'people','4':'log','5':'set'}[e.key];if(k&&isSoldier())return;if(k){if(k!=='add'||canEditCur())showTab(k);e.preventDefault()}});
 xInit=true;setRange('month');
 authMode();checkMe();
 }
