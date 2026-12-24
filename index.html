@@ -283,6 +283,22 @@ body.qbar-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 .dash-n .p b{color:var(--plus)}.dash-n .m b{color:var(--minus)}
 details.bfilt{margin-bottom:4px}details.bfilt>summary{min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--mute);cursor:pointer}
 @media(min-width:900px){details.bfilt>summary{display:none}}
+
+/* 3차 */
+details.pgrp>summary{list-style:none;cursor:pointer;margin:0}details.pgrp:not([open]){margin-bottom:0;border-bottom:1px solid var(--line);padding:4px 0}details.pgrp[open]>summary{margin-bottom:8px}details.pgrp>summary::-webkit-details-marker{display:none}
+details.pgrp>summary b::before{content:'▸ ';color:var(--mute)}details.pgrp[open]>summary b::before{content:'▾ '}
+@media(min-width:900px){details.pgrp>summary b::before{content:''}}
+.mrk{display:none}
+@media(max-width:600px){
+ .row:has(>.field>#fLabel)>.field:first-child{flex-basis:100%}
+ #ptbl td:nth-child(2),#ptbl td.acts{display:none!important}
+ #ptbl .mrk{display:inline;font-weight:400;color:var(--mute);font-size:14px}
+ #ptbl tr{grid-template-columns:auto minmax(0,1fr) auto}
+ #ptbl td:nth-child(1){grid-row:1;grid-column:1}#ptbl td:nth-child(3){grid-row:1;grid-column:2}#ptbl td:nth-child(7){grid-row:1;grid-column:3}
+ #ptbl td:nth-child(5){grid-row:2;grid-column:1/3}#ptbl td:nth-child(6){grid-row:2;grid-column:3}
+ #ptbl td:nth-child(3) .linkish{padding:6px 0;min-height:36px}
+}
+details.itemsbox>summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -466,11 +482,11 @@ details.bfilt{margin-bottom:4px}details.bfilt>summary{min-height:44px;display:fl
   </div>
   </div>
   <h2>상벌점 항목</h2>
-  <div class="card">
+  <details class="card itemsbox" id="itemsBox"><summary>항목표 보기 · 고치기</summary>
    <datalist id="catList"></datalist><div id="itemList"></div>
    <button class="btn wide" id="addItem" type="button" style="margin-top:12px">+ 항목 추가</button>
    <p class="mute" id="itemNote"></p>
-  </div>
+  </details>
   <h2>엑셀로 내보내기</h2>
   <div class="card">
    <p class="mute" style="margin-top:0">지금 보고 있는 중대의 기록을 기간을 정해 복사해요. 엑셀이나 구글 시트에 붙여 넣으면 바로 표가 돼요.</p>
@@ -670,7 +686,9 @@ function renderAdd(){
  for(const id of [...sel])if(!all.some(p=>p.id===id)&&!(EXT[id]&&(me.role==='officer'||me.role==='plt_officer')))sel.delete(id);
  const chip=p=>{const x=tm[p.id],N=x?x.p-x.m:0;return `<button type="button" class="chip${sel.has(p.id)?' on':''}" data-p="${esc(p.id)}">${esc(p.name)}<small>${esc(p.rank)}</small>${N?`<span class="net ${N>0?'p':'m'}" title="이번 달 합계">${N>0?'+':''}${N}</span>`:''}</button>`};
  const groups=[...new Set(vis.map(p=>p.plt||'소대 없음'))];
- $('pChips').innerHTML=vis.length?groups.map(g=>{const ps=vis.filter(p=>(p.plt||'소대 없음')===g),on=ps.every(p=>sel.has(p.id));return `<div class="pgrp"><div class="gh"><b>${esc(g)} · ${ps.length}명</b><button type="button" class="mini" data-grp="${esc(g)}">${on?'선택 해제':'소대 전체 선택'}</button></div><div class="chips">${ps.map(chip).join('')}</div></div>`}).join(''):`<p class="mute">${!all.length?(S.units.length?'인원이 없어요. 인원 탭에서 신병 추가를 눌러 넣어 주세요.':'설정에서 중대를 먼저 만들어 주세요.'):'찾는 이름이 없어요.'}</p>`;
+ const wideP=matchMedia('(min-width:900px)').matches;
+ $('pChips').innerHTML=vis.length?groups.map(g=>{const ps=vis.filter(p=>(p.plt||'소대 없음')===g),on=ps.every(p=>sel.has(p.id));const nsel=ps.filter(p=>sel.has(p.id)).length,op=wideP||vis.length<=30||!!q||openGrps.has(g);
+  return `<details class="pgrp" data-g="${esc(g)}"${op?' open':''}><summary class="gh"><b>${esc(g)} · ${ps.length}명${nsel?` <span class="mute">(${nsel}명 고름)</span>`:''}</b><button type="button" class="mini" data-grp="${esc(g)}">${on?'선택 해제':'소대 전체 선택'}</button></summary><div class="chips">${ps.map(chip).join('')}</div></details>`}).join(''):`<p class="mute">${!all.length?(S.units.length?'인원이 없어요. 인원 탭에서 신병 추가를 눌러 넣어 주세요.':'설정에서 중대를 먼저 만들어 주세요.'):'찾는 이름이 없어요.'}</p>`;
  $('pChips').dataset.vis=vis.map(p=>p.id).join(',');
  $('pExt').hidden=!(me&&(me.role==='officer'||me.role==='plt_officer'));
  const sp=[...sel].map(pById).filter(Boolean);
@@ -702,7 +720,7 @@ function renderAdd(){
  $('saveBtn').textContent=sel.size?`${sel.size}명에게 ${type==='plus'?'상점':'벌점'} ${n>0?n:''}점 기록하기`:'기록하기';
  $('qbarTxt').textContent=sel.size&&lab.trim()?`${sel.size}명 · ${lab.trim()} · ${type==='plus'?'상점':'벌점'} ${n>0?n:''}점`:'';qbarSync();
  const who=sp.length?(sp.length===1?`${sp[0].rank} ${sp[0].name}`:`${sp[0].name} 외 ${sp.length-1}명`):'사람을 골라 주세요';
- $('sumLine').textContent=`${who} · ${lab.trim()||'항목을 골라 주세요'} · ${type==='plus'?'상점':'벌점'} ${n>0?n:0}점 · ${$('fDate').value||today()}`;
+ $('sumLine').textContent=!sp.length&&!lab.trim()?'위에서 ① 사람과 ② 항목을 고르면 기록할 수 있어요.':!sp.length?'① 기록할 사람을 위에서 골라 주세요.':!lab.trim()?'② 줄 항목을 위에서 골라 주세요.':`${who} · ${lab.trim()} · ${type==='plus'?'상점':'벌점'} ${n>0?n:0}점 · ${($('fDate').value||today()).slice(5).replace('-','/')}`;
  $('byList').innerHTML=[...new Set(S.records.map(r=>r.by_name).filter(Boolean))].slice(0,20).map(x=>`<option value="${esc(x)}">`).join('');
 }
 function inPeriod(d,per){if(per==='all')return true;return d.startsWith(per==='month'?ym():ym(-1))}
@@ -836,7 +854,7 @@ async function quickGive(pid,iid){const p=pById(pid),it=S.items.find(i=>i.id===i
  try{const ins=await run(sb.from('records').insert({person_id:p.id,type:it.type,label:it.label,pts:it.pts,reason:'',date:today(),by_name,category:it.category}).select('id'));await load();
   toast(`${p.name}에게 ${it.type==='plus'?'상점':'벌점'} ${it.pts}점을 기록했어요`,()=>run(sb.from('records').delete().in('id',ins.map(x=>x.id))).catch(fail))}catch(err){fail(err)}}
 
-const openCats=new Set();
+const openCats=new Set(),openGrps=new Set();
 // ---------- 다른 소대·중대 인원 찾기 (간부) ----------
 let extT=null;
 function openExt(){dlgPid=null;$('dTitle').textContent='다른 소대·중대 인원 찾기';
@@ -867,10 +885,11 @@ $('fbText').oninput=()=>{$('fbSend').disabled=!$('fbText').value.trim()};
 $('fbSend').onclick=async()=>{const body=$('fbText').value.trim();if(!body)return;$('fbSend').disabled=true;
  const TN={me:'내 점수',req:'신청함',add:'기록',board:'현황',people:'인원',log:'내역',set:'설정'};
  try{await run(sb.from('feedback').insert({body,name:meName(),role:ROLE[me.role]||'',screen:TN[lastTab]||''}));$('fbText').value='';toast('보냈어요. 고마워요');await loadFb()}catch(err){fail(err);$('fbSend').disabled=false}};
-let xInit=false;
+let xInit=false,xItemsInit=false;
 function renderSet(){
  if(!xInit){xInit=true;setRange('month')}else xInfo();
  $('adminBox').hidden=!isAdmin();$('unitBox').hidden=!isAdmin();$('addItem').hidden=!isAdmin();
+ $('itemsBox').querySelector('summary').textContent=`항목표 ${isAdmin()?'보기 · 고치기':'보기'} (${S.items.length}개)`;if(!xItemsInit){xItemsInit=true;if(matchMedia('(min-width:900px)').matches)$('itemsBox').open=true}
  $('itemNote').textContent=isAdmin()?'항목을 고치거나 지워도 이미 준 상벌점 기록은 그대로 남아요.':'항목은 관리자만 고칠 수 있어요.';
  if(isAdmin()){
   const st=m=>m.blocked?'blocked':m.approved?'active':'pending';
@@ -911,7 +930,8 @@ document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-tab]')
 $('utabs').onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;S.cur=b.dataset.u;pref.set('cur',S.cur);sel.clear();render()};
 
 // ---------- 기록 ----------
-$('pChips').onclick=e=>{const g=e.target.closest('[data-grp]');if(g){const ids=curPeople().filter(p=>(p.plt||'소대 없음')===g.dataset.grp&&($('pChips').dataset.vis||'').split(',').includes(p.id)).map(p=>p.id);const on=ids.every(id=>sel.has(id));ids.forEach(id=>on?sel.delete(id):sel.add(id));renderAdd();return}
+$('pChips').addEventListener('click',e=>{const sm=e.target.closest('details.pgrp>summary');if(sm&&!e.target.closest('[data-grp]')){const d=sm.parentElement;d.open?openGrps.delete(d.dataset.g):openGrps.add(d.dataset.g)}},true);
+$('pChips').onclick=e=>{const g=e.target.closest('[data-grp]');if(g){e.preventDefault();const ids=curPeople().filter(p=>(p.plt||'소대 없음')===g.dataset.grp&&($('pChips').dataset.vis||'').split(',').includes(p.id)).map(p=>p.id);const on=ids.every(id=>sel.has(id));ids.forEach(id=>on?sel.delete(id):sel.add(id));renderAdd();return}
  const b=e.target.closest('[data-p]');if(!b)return;const id=b.dataset.p;sel.has(id)?sel.delete(id):sel.add(id);renderAdd()};
 $('selBar').onclick=e=>{if(e.target.closest('#selClear')){sel.clear();renderAdd();return}const b=e.target.closest('[data-unsel]');if(b){sel.delete(b.dataset.unsel);renderAdd()}};
 $('pSearch').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const id=($('pChips').dataset.vis||'').split(',').filter(Boolean)[0];if(id&&$('pSearch').value.trim()){sel.add(id);$('pSearch').value='';renderAdd()}}else if(e.key==='Escape'){$('pSearch').value='';renderAdd()}};
@@ -928,7 +948,7 @@ $('pAll').onclick=()=>{const vis=($('pChips').dataset.vis||'').split(',').filter
 $('pSearch').oninput=renderAdd;$('pPlt').onchange=renderAdd;
 $('typeSeg').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||b.dataset.t===type)return;type=b.dataset.t;curItem=null;$('fLabel').value='';$('fPts').value=1;renderAdd()};
 $('iRecent').onclick=e=>$('iChips').onclick(e);
-$('iChips').addEventListener('toggle',e=>{const d=e.target.closest&&e.target.closest('details.icat');if(d){d.open?openCats.add(d.dataset.cat):openCats.delete(d.dataset.cat)}},true);
+$('iChips').addEventListener('click',e=>{const sm=e.target.closest('details.icat>summary');if(sm){const d=sm.parentElement;d.open?openCats.delete(d.dataset.cat):openCats.add(d.dataset.cat)}},true);
 $('iChips').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const it=S.items.find(i=>i.id===b.dataset.i);curItem=it;$('fLabel').value=it.label;$('fCnt').value=1;$('fPts').value=it.mode==='upto'?1:it.pts;renderAdd();
  if(!matchMedia('(min-width:900px)').matches){const f=$('fLabel').closest('.card');if(f)setTimeout(()=>f.scrollIntoView({behavior:'smooth',block:'start'}),50)}};
 $('fLabel').oninput=renderAdd;$('fPts').oninput=renderAdd;$('fCnt').oninput=renderAdd;
@@ -1033,7 +1053,7 @@ function renderPeople(){
  $('ptbl').tBodies[0].innerHTML=ps.map(p=>{const x=t[p.id]||{p:0,m:0},N=x.p-x.m;return `<tr class="${p.active===false?'old':''}">
   <td>${esc(p.plt||'-')}</td>
   <td>${canEdit(p.unit_id,p.plt)?`<select class="mini" data-prank="${esc(p.id)}" aria-label="계급">${RANKS.map(r=>`<option${r===p.rank?' selected':''}>${r}</option>`).join('')}</select>`:esc(p.rank)}</td>
-  <td>${canEdit(p.unit_id,p.plt)?`<button type="button" class="linkish" data-pedit="${esc(p.id)}"><b>${esc(p.name)}</b></button>`:`<b>${esc(p.name)}</b>`}${p.active===false?' <span class="mute">(전역·전출)</span>':''}${S.cur==='all'?`<div class="mute">${esc(unitName(p.unit_id))}</div>`:''}</td>
+  <td>${canEdit(p.unit_id,p.plt)?`<button type="button" class="linkish" data-pedit="${esc(p.id)}"><span class="mrk">${esc(p.rank)} </span><b>${esc(p.name)}</b></button>`:`<span class="mrk">${esc(p.rank)} </span><b>${esc(p.name)}</b>`}${p.active===false?' <span class="mute">(전역·전출)</span>':''}${S.cur==='all'?`<div class="mute">${esc(unitName(p.unit_id))}</div>`:''}</td>
   <td>${esc(p.joined||'-')}</td>
   <td class="num" style="color:var(--plus)">${x.p}</td><td class="num" style="color:var(--minus)">${x.m}</td><td class="num">${N>0?'+':''}${N}</td>
   <td class="acts">${!canEdit(p.unit_id,p.plt)?'-':`<select class="mini" data-pmove="${esc(p.id)}" aria-label="중대 옮기기">${uOpts(p)}</select> <button type="button" class="mini" data-pact="${esc(p.id)}">${p.active===false?'복귀':'전역·전출'}</button> <button type="button" class="x" data-pdel="${esc(p.id)}" aria-label="인원 삭제" style="min-width:36px;min-height:36px">✕</button>`}</td></tr>`}).join('')||`<tr><td colspan="8" class="empty">${!S.units.length?'설정에서 중대를 먼저 만들어 주세요.':canEditCur()?'인원이 없어요. 신병 추가를 눌러 넣어 주세요.':'보여 줄 인원이 없어요.'}</td></tr>`;
@@ -1150,9 +1170,13 @@ $('ptbl').addEventListener('click',e=>{const id=e.target.closest('[data-pedit]')
  $('dBody').innerHTML=`<form id="pf" autocomplete="off"><div class="row"><div class="field"><label for="ePlt">소대</label><input id="ePlt" list="pltList2" value="${esc(p.plt||'')}"><datalist id="pltList2">${plts(S.people).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
   <div class="field"><label for="eRank">계급</label><select id="eRank">${RANKS.map(r=>`<option${r===p.rank?' selected':''}>${r}</option>`).join('')}</select></div></div>
   <div class="row" style="margin-top:10px"><div class="field"><label for="eName">이름</label><input id="eName" value="${esc(p.name)}"></div><div class="field"><label for="eJoined">전입일</label><input id="eJoined" type="date" value="${esc(p.joined||'')}"></div></div>
-  <p class="err" id="eErr"></p><button class="btn wide" type="submit">저장</button></form>`;
- $('pf').onsubmit=async ev=>{ev.preventDefault();const row={plt:$('ePlt').value.trim(),rank:$('eRank').value,name:$('eName').value.trim(),joined:$('eJoined').value||null};if(!row.name){$('eErr').textContent='이름을 넣어 주세요.';return}
-  const old={plt:p.plt,rank:p.rank,name:p.name,joined:p.joined};try{await run(sb.from('people').update(row).eq('id',id));$('dlg').close();await load();toast(`${row.name} 정보를 고쳤어요`,()=>run(sb.from('people').update(old).eq('id',id)).catch(fail))}catch(e){fail(e)}};
+  ${(isAdmin()&&S.units.length>1)?`<div class="field" style="margin-top:10px"><label for="eUnit">중대</label><select id="eUnit">${S.units.map(u=>`<option value="${esc(u.id)}"${u.id===p.unit_id?' selected':''}>${esc(u.name)}</option>`).join('')}</select></div>`:''}
+  <p class="err" id="eErr"></p><button class="btn wide" type="submit">저장</button></form>
+  <div class="row" style="margin-top:10px"><button type="button" class="btn ghost" id="eAct" style="flex:1">${p.active===false?'다시 명단에 올리기':'전역·전출 처리'}</button><button type="button" class="btn danger" id="eDel" style="flex:1">인원 삭제</button></div>`;
+ $('eAct').onclick=()=>{$('dlg').close();const b=document.querySelector(`#ptbl [data-pact="${CSS.escape(id)}"]`);if(b)b.click()};
+ $('eDel').onclick=()=>{$('dlg').close();const b=document.querySelector(`#ptbl [data-pdel="${CSS.escape(id)}"]`);if(b)b.click()};
+ $('pf').onsubmit=async ev=>{ev.preventDefault();const row={plt:$('ePlt').value.trim(),rank:$('eRank').value,name:$('eName').value.trim(),joined:$('eJoined').value||null};if($('eUnit'))row.unit_id=$('eUnit').value;if(!row.name){$('eErr').textContent='이름을 넣어 주세요.';return}
+  const old={plt:p.plt,rank:p.rank,name:p.name,joined:p.joined,unit_id:p.unit_id};try{await run(sb.from('people').update(row).eq('id',id));$('dlg').close();await load();toast(`${row.name} 정보를 고쳤어요`,()=>run(sb.from('people').update(old).eq('id',id)).catch(fail))}catch(e){fail(e)}};
  $('dlg').showModal();setTimeout(()=>$('eName').focus(),30)});
 
 document.addEventListener('keydown',e=>{if($('app').hidden||$('dlg').open||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
