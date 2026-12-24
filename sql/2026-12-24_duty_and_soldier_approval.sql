@@ -5,3 +5,9 @@ create unique index if not exists members_one_duty on public.members ((true)) wh
 -- 2026-12-24 적용함 (officer_approve_soldier): 간부·관리자가 병사 가입을 승인하며 명단에 넣기
 -- private.is_soldier_signup(members), public.pending_soldiers(), public.approve_soldier(target, unit, plt, person), public.reject_soldier(target)
 -- 모두 security definer, authenticated만 실행. 간부는 소속 중대에만 넣거나 연결할 수 있음.
+
+-- 2026-12-24 적용함 (request_approver): 상점 신청은 병사가 고른 간부가 승인
+-- requests.approver, requests.approver_name(트리거가 채움), private.is_approver, public.approver_list()
+-- requests_ins: 승인 간부 필수 / requests_read: 신청자·승인 간부·관리자
+-- decide_request: 고른 간부나 관리자만, 기록의 by_name = 승인 간부
+-- 당직사령 정리: is_duty 모두 false, hand_over_duty·duty_candidates·members_one_duty 삭제, private.is_duty()는 관리자만
