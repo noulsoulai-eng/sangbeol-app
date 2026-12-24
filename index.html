@@ -673,7 +673,7 @@ function listen(){if(rt)return;rt=sb.channel('db').on('postgres_changes',{event:
 
 // ---------- 로그인 ----------
 let aKind='';
-const KIND_RANKS={soldier:['이병','일병','상병','병장'],officer:['하사','중사','상사','원사','준위','소위','중위','대위','소령','중령','대령','군무원']};
+const KIND_RANKS={soldier:['이병','일병','상병','병장'],officer:['하사','중사','상사','원사','준위','소위','중위','대위','소령','중령','대령']};
 $('aKind').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;aKind=b.dataset.k;
  document.querySelectorAll('#aKind button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});
  const v=$('aRank').value;$('aRank').innerHTML='<option value="">고르세요</option>'+KIND_RANKS[aKind].map(r=>`<option${r===v?' selected':''}>${r}</option>`).join('')};
