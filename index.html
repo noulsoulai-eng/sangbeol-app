@@ -316,6 +316,50 @@ details.itemsbox>summary{min-height:44px;display:flex;align-items:center;font-we
  .sum{margin-top:10px}.sum b{font-size:24px}.sum div{padding:8px 12px;display:flex;align-items:baseline;gap:8px}.sum span{font-size:13px}
  .utabs{margin-top:10px}
 }
+
+/* 5차: 겉모습 */
+:root{--shadow:0 1px 2px rgba(30,35,20,.06),0 2px 8px rgba(30,35,20,.05);--r:14px}
+body{letter-spacing:-.01em}
+b,strong,h1,h2,h3{letter-spacing:-.02em}
+.card{border-radius:var(--r);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.item{border-radius:12px;box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.item .who b{font-weight:700}
+h2{font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+h2::before{content:'';width:4px;height:16px;border-radius:2px;background:var(--btn);flex:none}
+#auth h2::before,dialog h2::before,.dash h2::before{display:none}
+.cat{font-size:13px;letter-spacing:0;text-transform:none}
+header{background:linear-gradient(160deg,#4a5730 0%,#3f4a24 55%,#323b1c 100%)}
+@media(prefers-color-scheme:dark){header{background:linear-gradient(160deg,#2f381e,#232914)}}
+:root[data-theme=dark] header{background:linear-gradient(160deg,#2f381e,#232914)}
+:root[data-theme=light] header{background:linear-gradient(160deg,#4a5730 0%,#3f4a24 55%,#323b1c 100%)}
+.sum div{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.08)}
+.btn{box-shadow:0 1px 0 rgba(0,0,0,.08);transition:transform .08s,filter .15s}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:hover:not(:disabled){filter:brightness(1.07)}
+.btn.ghost{box-shadow:none;background:var(--card)}
+.chip{box-shadow:0 1px 0 rgba(0,0,0,.03)}
+.chip.on::before{content:'✓ ';font-weight:700}
+.chip.plus.on,.chip.minus.on{box-shadow:0 2px 6px color-mix(in srgb,currentColor 0%,rgba(0,0,0,.12))}
+.tag{border-radius:999px;padding:2px 8px;font-weight:700}
+.pt{font-size:17px}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--btn);box-shadow:0 0 0 3px color-mix(in srgb,var(--btn) 22%,transparent)}
+nav{box-shadow:0 -2px 10px rgba(0,0,0,.05)}
+nav button.on svg{color:var(--btn)}
+@media(max-width:899px){nav button.on::after{content:'';position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--btn)}}
+.empty{border:1px dashed var(--line);border-radius:var(--r);background:color-mix(in srgb,var(--card) 60%,transparent)}
+.empty::before{content:'○';display:block;font-size:22px;color:var(--line);margin-bottom:4px}
+dialog{border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.dh{background:linear-gradient(160deg,#4a5730,#3f4a24)}
+details.bfilt>summary{list-style:none}details.bfilt>summary::-webkit-details-marker{display:none}details.bfilt>summary::before{content:'▸';margin-right:6px}details.bfilt[open]>summary::before{content:'▾'}
+/* 로그인 첫 화면 */
+body.on-auth header{display:none}
+#auth{padding-top:28px}
+.brand{text-align:center;margin:8px 0 18px}
+.brand h1{font-size:26px;margin:10px 0 4px;color:var(--ink)}
+.brand p{margin:0;color:var(--mute);font-size:14px}
+#auth .card{padding:20px}
+#auth .btn.wide{min-height:52px}
+@media(prefers-color-scheme:dark){.brand svg path:first-child{fill:#5f6d33}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -338,6 +382,8 @@ details.itemsbox>summary{min-height:44px;display:flex;align-items:center;font-we
 
 <!-- 로그인 -->
 <section id="auth">
+ <div class="brand" id="brand"><svg width="56" height="56" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2l11 4v8c0 7-5 12-11 14C9 26 4 21 4 14V6z" fill="#3f4a24"/><path d="M10 15l4 4 7-8" stroke="#d9c98f" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h1>중대 상벌점</h1><p>간부와 용사가 함께 쓰는 상점·벌점 기록</p></div>
  <div class="card" id="authCard">
   <h2 id="aTitle" style="margin-top:0">로그인</h2>
   <div id="aNameF" hidden>
@@ -642,7 +688,7 @@ async function checkMe(){
  if(!$('fBy').value)$('fBy').value=pref.get('by')||me.display_name||'';
  show('app');listen();if(me.role==='soldier')showTab('me');else if(me.role==='plt_officer'&&(tab==='add'||tab==='me'||tab==='req')&&!location.hash.slice(1))showTab('board');else if(me.is_duty&&!['admin','officer','plt_officer'].includes(me.role))showTab('req');else if(tab==='me'||(tab==='req'&&!isDuty())||(tab==='add'&&!['admin','officer','plt_officer'].includes(me.role)))showTab('board');await load();
 }
-function show(w){$('auth').hidden=w==='app';$('authCard').hidden=w!=='auth';$('waitCard').hidden=w!=='wait';$('app').hidden=w!=='app';$('utabs').hidden=w!=='app';$('newBtn').hidden=w!=='app';$('sumBox').hidden=w!=='app';if(w!=='app')$('syncNote').textContent=w==='wait'?'':'간부 계정으로 로그인해 주세요.'}
+function show(w){document.body.classList.toggle('on-auth',w!=='app');$('auth').hidden=w==='app';$('authCard').hidden=w!=='auth';$('waitCard').hidden=w!=='wait';$('app').hidden=w!=='app';$('utabs').hidden=w!=='app';$('newBtn').hidden=w!=='app';$('sumBox').hidden=w!=='app';if(w!=='app')$('syncNote').textContent=w==='wait'?'':'간부 계정으로 로그인해 주세요.'}
 $('wRetry').onclick=checkMe;
 $('wAgain').onclick=async()=>{$('wAgain').disabled=true;try{const {error}=await sb.rpc('request_again');if(error)throw error;toast('다시 가입 요청을 보냈어요. 관리자가 승인하면 쓸 수 있어요');await checkMe()}catch(e){fail(e)}finally{$('wAgain').disabled=false}};
 const logout=async()=>{await sb.auth.signOut();if(rt){sb.removeChannel(rt);rt=null}S.records=[];S.people=[];checkMe()};
@@ -820,7 +866,7 @@ function renderMe(){
  $('reqForm').hidden=false;
  const recs=sortRecs(S.records.filter(r=>r.person_id===p.id));let P=0,M=0;recs.forEach(r=>r.type==='plus'?P+=r.pts:M+=r.pts);
  $('meBody').innerHTML=`<div class="card" style="text-align:center"><p class="mute" style="margin:0">${esc(unitName(p.unit_id))}${p.plt?' · '+esc(p.plt):''} · ${esc(p.rank)} ${esc(p.name)}</p>
- <div class="big" style="margin:8px 0">${P-M>0?'+':''}${P-M}</div><p class="mute" style="margin:0">상점 ${P} · 벌점 ${M} (전체 기간)</p></div>`;
+ <div class="big" style="margin:8px 0;color:${P-M>0?'var(--plus)':P-M<0?'var(--minus)':'inherit'}">${P-M>0?'+':''}${P-M}</div><p class="mute" style="margin:0">상점 ${P} · 벌점 ${M} (전체 기간)</p></div>`;
  $('meRecs').innerHTML=`<h2>내 기록 · ${recs.length}건</h2><div class="list">${recs.map(r=>recLine(r,false)).join('')||'<div class="empty">아직 기록이 없어요.</div>'}</div>`;
  if(!qInit){qInit=true;$('qDate').value=today();}
  const its=S.items.filter(i=>i.type==='plus'),v=$('qItem').value;
