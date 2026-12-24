@@ -374,6 +374,33 @@ details.bfilt>summary{list-style:none}details.bfilt>summary::-webkit-details-mar
 .ipk-p.m{background:rgba(220,38,38,.1);color:var(--minus)}
 .ipk-empty{padding:24px 16px;color:var(--mute);text-align:center}
 .a2hs{border-left:4px solid var(--accent,#5b6b2f);margin-top:0}
+/* 가독성 2차 */
+.cat{color:var(--ink);font-weight:700}
+.cat.band{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 10px;margin:16px 0 8px;border-radius:8px}
+.cat.band small{color:var(--mute);font-weight:500}
+.chip[data-i],.chip[data-qi]{display:inline-flex;align-items:center;gap:6px;text-align:left;line-height:1.35}
+.chip .cl{word-break:keep-all}
+.chip[data-i] small,.chip[data-qi] small{flex:none;margin-left:2px;padding:2px 8px;border-radius:999px;font-weight:700;font-size:12.5px;background:rgba(37,99,235,.1);color:var(--plus)}
+.chip.minus[data-i] small,.chip.minus[data-qi] small{background:rgba(220,38,38,.1);color:var(--minus)}
+.chip.on[data-i] small{background:rgba(255,255,255,.22);color:inherit}
+#itemList .item{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+#itemList .item .who{flex:1 1 100%;order:-1}
+#itemList .item .who b{font-size:15.5px;line-height:1.4;word-break:keep-all}
+#itemList .item .ipk-p{margin-right:auto}
+#itemList .item .tag{order:0}
+.callout{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:12px;border-radius:12px;background:var(--pendbg,#fff6d6);color:var(--pendink,inherit);margin:4px 0 12px}
+.callout b{flex:1 1 100%}.callout span{flex:1 1 160px}
+.joinbox{margin-bottom:14px}
+.score .s{font-size:13px}
+@media(max-width:600px){
+ #ptbl .linkish{text-decoration:none}
+ #ptbl td:nth-child(1){font-size:12.5px;font-weight:600;padding:2px 8px!important;border-radius:999px;background:var(--bg);color:var(--ink)}
+ #ptbl td:nth-child(3){font-size:17px}
+ #ptbl td:nth-child(3) b{font-weight:700}
+ #ptbl td:nth-child(5),#ptbl td:nth-child(6){font-size:14px}
+ #ptbl td:nth-child(5){grid-column:1/3}
+ #ptbl td:nth-child(6){grid-column:3;text-align:end}
+}
 /* 로그인 첫 화면 */
 body.on-auth header{display:none}
 #auth{padding-top:28px}
@@ -483,7 +510,7 @@ body.on-auth header{display:none}
   <div class="card draftbox" id="draftBox" hidden>
    <h3 style="margin:0 0 4px">아직 승인 요청 안 한 상점 · <span id="draftN">0</span>건</h3>
    <p class="mute" style="margin:0 0 8px">받아 두고 저장만 한 상점이에요. 승인받을 간부를 골라 요청해야 내 점수에 들어가요.</p>
-   <div class="field"><label for="dApprQ">승인받을 간부</label><input id="dApprQ" type="search" placeholder="이름이나 계급으로 찾기" autocomplete="off"><select id="dAppr" aria-label="승인받을 간부" style="margin-top:6px"></select></div>
+   <div class="field"><label for="dApprBtn">승인받을 간부</label><input id="dApprQ" type="hidden"><select id="dAppr" hidden aria-hidden="true" tabindex="-1"></select><button type="button" class="ipk-btn" id="dApprBtn" data-ap="dAppr"></button></div>
    <div class="list" id="draftList" style="margin-top:8px"></div>
    <button class="btn wide" id="dAll" type="button" style="margin-top:8px">모두 이 간부에게 요청</button>
   </div>
@@ -495,7 +522,7 @@ body.on-auth header{display:none}
     <div class="field" style="flex:1 1 100px"><label for="qPts">점수</label><input id="qPts" type="number" inputmode="numeric" min="1" max="99" value="1"></div>
     <div class="field" style="flex:1 1 150px"><label for="qDate">한 날짜</label><input id="qDate" type="date"></div></div>
    <div class="field" style="margin-top:10px"><label for="qReason">무엇을 했는지</label><textarea id="qReason" rows="2" placeholder="예: 12월 22일 일요일 종교행사 참석"></textarea></div>
-   <div class="field" style="margin-top:10px"><label for="qApprQ">승인받을 간부</label><input id="qApprQ" type="search" placeholder="이름이나 계급으로 찾기" autocomplete="off"><select id="qAppr" aria-label="승인받을 간부" style="margin-top:6px"></select></div>
+   <div class="field" style="margin-top:10px"><label for="qApprBtn">승인받을 간부</label><input id="qApprQ" type="hidden"><select id="qAppr" hidden aria-hidden="true" tabindex="-1"></select><button type="button" class="ipk-btn" id="qApprBtn" data-ap="qAppr"></button></div>
    <p class="mute" id="qHint"></p>
    <button class="btn wide" id="qSend" type="button">승인 요청 보내기</button>
    <button class="btn ghost wide" id="qSave" type="button" style="margin-top:8px">간부는 나중에 고르고 저장만 해 두기</button>
@@ -864,7 +891,7 @@ function renderAdd(){
  if(curItem&&curItem.label!==lab)curItem=null;
  const iq=$('iSearch').value.trim();
  const its=S.items.filter(i=>i.type===type&&(textMatch(i.label,iq)||textMatch(i.category,iq)));
- const ichip=i=>`<button type="button" class="chip ${type}${curItem&&curItem.id===i.id?' on':''}" data-i="${esc(i.id)}">${esc(i.label)}<small>${type==='plus'?'+':'−'}${ptsText(i)}</small></button>`;
+ const ichip=i=>`<button type="button" class="chip ${type}${curItem&&curItem.id===i.id?' on':''}" data-i="${esc(i.id)}"><span class="cl">${esc(i.label)}</span><small>${type==='plus'?'+':'−'}${ptsText(i)}</small></button>`;
  const freq={};for(const r of S.records)if(r.type===type)freq[r.label]=(freq[r.label]||0)+1;
  const rec=iq?[]:S.items.filter(i=>i.type===type&&freq[i.label]).sort((a,b)=>freq[b.label]-freq[a.label]).slice(0,6);
  $('iRecent').innerHTML=rec.length?`<p class="cat">자주 쓴 항목</p><div class="chips">${rec.map(ichip).join('')}</div>`:'';
@@ -982,7 +1009,11 @@ function renderMe(){
 function renderAppr(qi='qApprQ',si='qAppr'){const q=$(qi).value.trim(),cur=$(si).value||pref.get('appr')||'';
  const ls=(S.approvers||[]).filter(a=>!q||nameMatch(a.display_name||'',q)||(a.rank||'').includes(q)||(a.unit_name||'').includes(q));
  $(si).innerHTML=(ls.length?'<option value="">간부를 고르세요</option>':'<option value="">찾는 간부가 없어요</option>')+ls.map(a=>`<option value="${esc(a.user_id)}">${esc([a.rank,a.display_name].filter(Boolean).join(' '))}${a.unit_name?' · '+esc(a.unit_name):''}</option>`).join('');
- $(si).value=ls.some(a=>a.user_id===cur)?cur:(ls.length===1&&q?ls[0].user_id:'')}
+ $(si).value=ls.some(a=>a.user_id===cur)?cur:(ls.length===1&&q?ls[0].user_id:'');apBtn(si)}
+function apBtn(si){const b=$(si+'Btn');if(!b)return;const a=(S.approvers||[]).find(x=>x.user_id===$(si).value);
+ b.innerHTML=a?`<span class="ipk-n"><b>${esc([a.rank,a.display_name].filter(Boolean).join(' '))}</b>${a.unit_name?` <span class="mute">· ${esc(a.unit_name)}</span>`:''}</span><span class="ipk-arrow">바꾸기 ▾</span>`:`<span class="ipk-n" style="color:var(--mute)">${(S.approvers||[]).length?'간부를 고르세요 (이름·계급으로 찾기)':'고를 수 있는 간부가 아직 없어요'}</span><span class="ipk-arrow">▾</span>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ap]');if(!b)return;const si=b.dataset.ap;const id=await pickPerson('승인받을 간부 고르기',S.approvers||[]);if(!id)return;
+ $(si).value=id;pref.set('appr',id);apBtn(si);si==='qAppr'?qSync():dSync()});
 $('dApprQ').oninput=()=>{renderAppr('dApprQ','dAppr');dSync()};$('dAppr').onchange=()=>{if($('dAppr').value)pref.set('appr',$('dAppr').value);dSync()};
 function myDrafts(){return me&&me.person_id?(S.requests||[]).filter(q=>q.status==='draft'&&q.person_id===me.person_id).sort((a,b)=>a.created_at<b.created_at?-1:1):[]}
 function dSync(){const ok=!!$('dAppr').value;$('dAll').disabled=!ok;document.querySelectorAll('#draftList [data-dsend]').forEach(b=>b.disabled=!ok);
@@ -1050,7 +1081,7 @@ $('tab-req').addEventListener('click',async e=>{const ok=e.target.closest('[data
 function quickItems(){const f={};for(const r of S.records)f[r.type+'|'+r.label]=(f[r.type+'|'+r.label]||0)+1;
  const pick=t=>S.items.filter(i=>i.type===t&&i.mode!=='per').sort((a,b)=>(f[t+'|'+b.label]||0)-(f[t+'|'+a.label]||0)||(a.sort||0)-(b.sort||0)).slice(0,t==='plus'?6:4);
  return [...pick('plus'),...pick('minus')]}
-function quickHtml(){const q=quickItems(),c=i=>`<button type="button" class="chip ${i.type}" data-qi="${esc(i.id)}">${esc(i.label)}<small>${i.type==='plus'?'+':'−'}${i.pts}</small></button>`;
+function quickHtml(){const q=quickItems(),c=i=>`<button type="button" class="chip ${i.type}" data-qi="${esc(i.id)}"><span class="cl">${esc(i.label)}</span><small>${i.type==='plus'?'+':'−'}${i.pts}</small></button>`;
  return `<div id="qGive"><p class="cat" style="margin-top:14px;color:var(--plus)">상점 한 번에 주기 · 오늘 날짜</p><div class="chips">${q.filter(i=>i.type==='plus').map(c).join('')}</div><p class="cat" style="color:var(--minus)">벌점 한 번에 주기 · 오늘 날짜</p><div class="chips">${q.filter(i=>i.type==='minus').map(c).join('')}</div></div>`}
 async function quickGive(pid,iid){const p=pById(pid),it=S.items.find(i=>i.id===iid);if(!p||!it)return;
  const by_name=pref.get('by')||meName();
@@ -1113,12 +1144,12 @@ function renderSet(){
   const grp=(k,t,empty)=>{const ms=S.members.filter(m=>st(m)===k&&!(k==='pending'&&isSolSignup(m)));return `<p class="cat">${t} · ${ms.length}명</p><div class="list">${ms.map(row).join('')||`<p class="mute">${empty}</p>`}</div>`};
   const nb=S.members.filter(m=>st(m)==='blocked').length;
   const nsj=S.members.filter(m=>st(m)==='pending'&&isSolSignup(m)).length;
-  $('memberList').innerHTML=(nsj?`<p class="mute">병사 가입 신청 ${nsj}명은 <button type="button" class="mini" data-gotab="people">인원 탭</button> 맨 위에서 소대를 정해 승인해요.</p>`:'')+grp('pending','간부 승인 대기','기다리는 간부가 없어요.')+grp('active','쓰고 있는 사람','')+(nb?`<details style="margin-top:10px"><summary>막은 계정 ${nb}명</summary>${grp('blocked','막은 계정','')}</details>`:'');
+  $('memberList').innerHTML=(nsj?`<div class="callout"><b>병사 가입 신청 ${nsj}명</b><span>인원 탭 맨 위에서 소대를 정해 승인해요.</span><button type="button" class="btn ghost" data-gotab="people">인원 탭으로 가기</button></div>`:'')+grp('pending','간부 승인 대기','기다리는 간부가 없어요.')+grp('active','쓰고 있는 사람','')+(nb?`<details style="margin-top:10px"><summary>막은 계정 ${nb}명</summary>${grp('blocked','막은 계정','')}</details>`:'');
  }
  $('unitList').innerHTML=S.units.map(u=>{const n=S.people.filter(p=>p.unit_id===u.id).length;return `<div class="item"><span class="who"><input value="${esc(u.name)}" data-uname="${esc(u.id)}" aria-label="중대 이름"><div>${n}명</div></span><button type="button" class="x" data-udel="${esc(u.id)}" aria-label="중대 삭제">✕</button></div>`}).join('')||'<p class="mute">중대가 없어요. 아래에서 만들어 주세요.</p>';
  const icats=[...new Set(S.items.map(i=>i.category))];
  $('catList').innerHTML=icats.map(c=>`<option value="${esc(c)}">`).join('');
- $('itemList').innerHTML=icats.map(c=>`<p class="cat">${esc(c)}</p><div class="list">`+S.items.filter(i=>i.category===c).map(i=>`<div class="item"><span class="tag ${i.type==='plus'?'p':'m'}">${i.type==='plus'?'상점':'벌점'}</span><span class="who"><b>${esc(i.label)}</b></span><span class="pt ${i.type==='plus'?'p':'m'}">${i.type==='plus'?'+':'−'}${esc(ptsText(i))}</span>${isAdmin()?`<button type="button" class="mini" data-iedit="${esc(i.id)}">수정</button><button type="button" class="x" data-idel="${esc(i.id)}" aria-label="항목 삭제">✕</button>`:''}</div>`).join('')+'</div>').join('')||'<p class="mute">항목이 없어요.</p>';
+ $('itemList').innerHTML=icats.map(c=>`<p class="cat band">${esc(c)} <small>${S.items.filter(i=>i.category===c).length}개</small></p><div class="list">`+S.items.filter(i=>i.category===c).map(i=>`<div class="item"><span class="tag ${i.type==='plus'?'p':'m'}">${i.type==='plus'?'상점':'벌점'}</span><span class="who"><b>${esc(i.label)}</b></span><span class="ipk-p${i.type==='plus'?'':' m'}">${i.type==='plus'?'+':'−'}${esc(ptsText(i))}</span>${isAdmin()?`<button type="button" class="mini" data-iedit="${esc(i.id)}">수정</button><button type="button" class="x" data-idel="${esc(i.id)}" aria-label="항목 삭제">✕</button>`:''}</div>`).join('')+'</div>').join('')||'<p class="mute">항목이 없어요.</p>';
  renderFb();
  $('meLine').textContent=me?`${me.display_name||''} (${me.email}) 계정으로 로그인했어요.`:'';
 }
