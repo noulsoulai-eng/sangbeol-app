@@ -385,11 +385,11 @@ body.on-auth header{display:none}
 <!-- 로그인 -->
 <section id="auth">
  <div class="brand" id="brand"><svg width="56" height="56" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2l11 4v8c0 7-5 12-11 14C9 26 4 21 4 14V6z" fill="#3f4a24"/><path d="M10 15l4 4 7-8" stroke="#d9c98f" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <h1>중대 상벌점</h1><p>간부와 용사가 함께 쓰는 상점·벌점 기록</p></div>
+  <h1>중대 상벌점</h1><p>간부와 병사가 함께 쓰는 상점·벌점 기록</p></div>
  <div class="card" id="authCard">
   <h2 id="aTitle" style="margin-top:0">로그인</h2>
   <div id="aNameF" hidden>
-   <div class="field"><span style="font-size:13px;color:var(--mute)">나는</span><div class="seg" id="aKind" role="radiogroup" aria-label="병사인지 간부인지"><button type="button" data-k="soldier" role="radio" aria-checked="false">용사 (병사)</button><button type="button" data-k="officer" role="radio" aria-checked="false">간부</button></div></div>
+   <div class="field"><span style="font-size:13px;color:var(--mute)">나는</span><div class="seg" id="aKind" role="radiogroup" aria-label="병사인지 간부인지"><button type="button" data-k="soldier" role="radio" aria-checked="false">병사</button><button type="button" data-k="officer" role="radio" aria-checked="false">간부</button></div></div>
    <div class="row" style="margin-top:10px"><div class="field" style="flex:0 1 120px"><label for="aRank">계급</label><select id="aRank"><option value="">먼저 위에서 고르세요</option></select></div><div class="field"><label for="aName">이름</label><input id="aName" autocomplete="name" placeholder="예: 홍길동"></div></div>
   </div>
   <div class="field" style="margin-top:10px"><label for="aEmail">이메일</label><input id="aEmail" type="email" autocomplete="email" inputmode="email"></div>
@@ -424,7 +424,7 @@ body.on-auth header{display:none}
   <div class="row" style="justify-content:space-between;margin-top:10px">
    <span class="count" id="pCount">0명 선택</span>
    <button class="btn ghost" id="pAll" type="button">보이는 인원 모두 선택</button>
-   <button class="btn ghost" id="pExt" type="button" hidden>+ 다른 소대·중대 인원</button>
+   <button class="btn ghost" id="pExt" type="button" hidden>+ 다른 중대 인원</button>
   </div>
   </div>
   <div class="col">
@@ -530,14 +530,20 @@ body.on-auth header{display:none}
    <div class="card">
     <ul class="mute rolehelp">
      <li><b>관리자</b>: 모든 중대의 기록·인원·항목·권한을 관리해요.</li>
-     <li><b>중대 간부</b>: 소속 중대 기록을 보고 인원을 추가·수정해요. 상점·벌점은 다른 중대·소대 용사에게도 줄 수 있어요.</li>
-     <li><b>소대 간부</b>: 소속 소대 기록을 보고 인원을 추가·수정해요. 상점·벌점은 다른 소대·중대 용사에게도 줄 수 있어요.</li>
-     <li><b>용사</b>: 명단의 본인과 연결하면 자기 점수만 보고 상점을 신청해요.</li>
-     <li><b>열람만</b>: 소속 중대 기록을 보기만 해요.</li>
-     <li><b>당직사령</b>(체크): 모든 중대의 상점 신청을 승인·반려해요. 당직이 바뀌면 체크를 옮겨 주세요.</li>
+     <li><b>간부</b>: 소속 중대 기록을 보고 인원을 추가·수정해요. 상점·벌점은 다른 중대 병사에게도 줄 수 있어요.</li>
+     <li><b>병사</b>: 명단의 본인과 연결하면 자기 점수만 보고 상점을 신청해요.</li>
+     
+     <li><b>당직사령</b>(체크): 모든 중대의 상점 신청을 승인·반려해요. 한 번에 한 명만 되고, 다른 사람을 체크하면 이전 당직사령은 자동으로 빠져요. 당직사령 본인도 설정 탭에서 다음 간부에게 넘길 수 있어요.</li>
     </ul>
-    <p class="mute" style="margin-top:4px">간부는 소속 범위의 기록을 고치거나 지울 수 있어요. 소속 밖 용사에게 준 기록은 자기가 준 것만 고치거나 지울 수 있어요. 다른 소대·중대 용사는 기록 탭의 <b>+ 다른 소대·중대 인원</b>으로 찾아요.</p>
+    <p class="mute" style="margin-top:4px">간부는 소속 중대의 기록을 고치거나 지울 수 있어요. 다른 중대 병사에게 준 기록은 자기가 준 것만 고치거나 지울 수 있어요. 다른 중대 병사는 기록 탭의 <b>+ 다른 중대 인원</b>으로 찾아요.</p>
     <div class="list" id="memberList"></div>
+   </div>
+  </div>
+  <div id="dutyBox" hidden>
+   <h2>당직사령 넘기기</h2>
+   <div class="card">
+    <p class="mute" style="margin-top:0">지금 당직사령은 나예요. 당직사령은 한 번에 한 명만 있어요. 넘기면 나는 빠지고, 받은 간부 화면에 신청함이 생겨요.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><select id="dutyTo" aria-label="넘겨받을 간부" style="flex:1;min-width:180px"><option value="">불러오는 중…</option></select><button type="button" class="btn" id="dutyGo">넘기기</button></div>
    </div>
   </div>
   <h2>불편한 점·바라는 점 보내기</h2>
@@ -677,7 +683,7 @@ $('aGo').onclick=async()=>{
  const email=$('aEmail').value.trim(),password=$('aPw').value,name=$('aName').value.trim();
  if(!email||password.length<6){$('aErr').textContent='이메일과 6자 이상 비밀번호를 넣어 주세요.';return}
  const rank=$('aRank').value;
- if(signup&&!aKind){$('aErr').textContent='용사인지 간부인지 먼저 골라 주세요.';return}
+ if(signup&&!aKind){$('aErr').textContent='병사인지 간부인지 먼저 골라 주세요.';return}
  if(signup&&(!name||!rank)){$('aErr').textContent='계급과 이름을 넣어 주세요.';return}
  $('aGo').disabled=true;$('aErr').textContent='';
  try{
@@ -722,7 +728,7 @@ const canEdit=(u,plt)=>isAdmin()||(!!me&&!!me.unit_id&&u===me.unit_id&&(me.role=
 const canEditCur=()=>S.cur==='all'?isAdmin():canEdit(S.cur);
 const isSoldier=()=>!!me&&me.role==='soldier';
 const isDuty=()=>!!me&&(!!me.is_duty||me.role==='admin');
-const ROLE={admin:'관리자',officer:'중대 간부',plt_officer:'소대 간부',soldier:'용사',viewer:'열람만'};
+const ROLE={admin:'관리자',officer:'간부',plt_officer:'간부(소대만)',soldier:'병사',viewer:'열람만'};
 const SOLDIER_RANKS=['이병','일병','상병','병장'];
 const ptsText=i=>i.mode==='upto'?i.pts+'점 이내':i.mode==='per'?'장당 '+i.pts+'점':i.pts+'점';
 
@@ -745,7 +751,7 @@ function renderHeader(){
  $('utabs').innerHTML=vu.map(u=>`<button type="button" role="tab" aria-selected="${u.id===S.cur}" class="${u.id===S.cur?'on':''}" data-u="${esc(u.id)}">${esc(u.name)}<small>${cnt(u.id)}명</small></button>`).join('')+(isAdmin()&&S.units.length>1?`<button type="button" role="tab" aria-selected="${S.cur==='all'}" class="${S.cur==='all'?'on':''}" data-u="all">전체<small>${cnt('all')}명</small></button>`:'')+(vu.length?'':`<span style="color:#d9dcc8">${isAdmin()?'설정에서 중대를 먼저 만들어 주세요.':'관리자가 소속 중대를 정해 주면 이 중대 기록이 보여요.'}</span>`);
  const ed=canEditCur();$('newBtn').hidden=!ed;$('newBtn2').hidden=!ed;$('bulkBox').hidden=!ed||me.role==='plt_officer';
  document.querySelector('nav [data-tab=add]').hidden=!ed;if(!ed&&tab==='add'){tab='board';showTab('board');return}
- $('roNote').hidden=ed;$('roNote').textContent=!me?'':isDuty()&&!canEditCur()&&me.role!=='admin'?'당직사령이에요. 신청함 탭에서 용사들의 상점 신청을 승인하거나 반려해요. 기록은 모든 중대를 볼 수 있어요.':me.role==='plt_officer'&&!me.plt?'관리자가 소속 소대를 정해 주면 기록할 수 있어요.':me.role==='plt_officer'?`${me.plt} 인원을 보고 관리해요. 다른 소대·중대 용사에게 주려면 기록 탭의 + 다른 소대·중대 인원을 눌러 주세요.`:me.role==='viewer'?`${ROLE.viewer} 권한이라 기록을 보기만 할 수 있어요. 상벌점을 주거나 인원을 바꾸려면 관리자에게 권한을 요청해 주세요.`:!me.unit_id?'관리자가 소속 중대를 정해 주면 상벌점을 주고 인원을 관리할 수 있어요.':S.cur==='all'?'전체 보기에서는 기록할 수 없어요. 위에서 중대를 골라 주세요.':'';
+ $('roNote').hidden=ed;$('roNote').textContent=!me?'':isDuty()&&!canEditCur()&&me.role!=='admin'?'당직사령이에요. 신청함 탭에서 병사들의 상점 신청을 승인하거나 반려해요. 기록은 모든 중대를 볼 수 있어요.':me.role==='plt_officer'&&!me.plt?'관리자가 소속 소대를 정해 주면 기록할 수 있어요.':me.role==='plt_officer'?`${me.plt} 인원을 보고 관리해요. 다른 소대·중대 병사에게 주려면 기록 탭의 + 다른 소대·중대 인원을 눌러 주세요.`:me.role==='viewer'?`${ROLE.viewer} 권한이라 기록을 보기만 할 수 있어요. 상벌점을 주거나 인원을 바꾸려면 관리자에게 권한을 요청해 주세요.`:!me.unit_id?'관리자가 소속 중대를 정해 주면 상벌점을 주고 인원을 관리할 수 있어요.':S.cur==='all'?'전체 보기에서는 기록할 수 없어요. 위에서 중대를 골라 주세요.':'';
  const ps=curPeople(),ids=new Set(ps.map(p=>p.id)),m=ym();let P=0,M=0;
  for(const r of S.records)if(ids.has(r.person_id)&&r.date.startsWith(m)){if(r.type==='plus')P+=r.pts;else M+=r.pts}
  $('sN').textContent=ps.length;$('sP').textContent=P;$('sM').textContent=M;
@@ -860,7 +866,7 @@ function renderLog(){
  const dl=d=>{const [y,m,dd]=d.split('-').map(Number);const w=WD[new Date(y,m-1,dd).getDay()];return `${m}월 ${dd}일 (${w})${d===today()?' · 오늘':''}`};
  $('log').innerHTML=shown.length?days.map(d=>{const rs=shown.filter(r=>r.date===d);return `<div class="dayh"><span>${dl(d)}</span><span>${rs.length}건</span></div>`+rs.map(r=>recLine(r)).join('')}).join('')+(recs.length>300?`<p class="mute">최근 300건만 보여요. 기간이나 검색으로 좁혀 보세요.</p>`:''):'<div class="empty">조건에 맞는 기록이 없어요.</div>';
 }
-// ---------- 용사: 내 점수 · 상점 신청 ----------
+// ---------- 병사: 내 점수 · 상점 신청 ----------
 const meName=()=>me?((me.rank?me.rank+' ':'')+(me.display_name||'')).trim():'';
 const STL={pending:'기다리는 중',approved:'승인',rejected:'반려'};
 function reqLine(q,withWho){const p=pById(q.person_id);
@@ -873,7 +879,7 @@ function reqLine(q,withWho){const p=pById(q.person_id);
 let qInit=false;
 function renderMe(){
  const p=me&&me.person_id?pById(me.person_id):null;
- if(!p){$('meBody').innerHTML=`<div class="card"><b>아직 명단과 연결되지 않았어요.</b><p class="mute">관리자가 명단에서 본인 이름을 연결해 주면 점수를 볼 수 있어요. 오래 걸리면 소대 간부님께 말씀해 주세요.</p></div>`;$('reqForm').hidden=true;$('myReqs').innerHTML='';$('meRecs').innerHTML='';return}
+ if(!p){$('meBody').innerHTML=`<div class="card"><b>아직 명단과 연결되지 않았어요.</b><p class="mute">관리자가 명단에서 본인 이름을 연결해 주면 점수를 볼 수 있어요. 오래 걸리면 간부님께 말씀해 주세요.</p></div>`;$('reqForm').hidden=true;$('myReqs').innerHTML='';$('meRecs').innerHTML='';return}
  $('reqForm').hidden=false;
  const recs=sortRecs(S.records.filter(r=>r.person_id===p.id));let P=0,M=0;recs.forEach(r=>r.type==='plus'?P+=r.pts:M+=r.pts);
  $('meBody').innerHTML=`<div class="card" style="text-align:center"><p class="mute" style="margin:0">${esc(unitName(p.unit_id))}${p.plt?' · '+esc(p.plt):''} · ${esc(p.rank)} ${esc(p.name)}</p>
@@ -909,9 +915,9 @@ function renderReq(){
  $('rqDone').innerHTML=done.map(q=>reqLine(q,true)).join('')||'<div class="empty">아직 처리한 신청이 없어요.</div>';
 }
 $('tab-req').addEventListener('click',async e=>{const ok=e.target.closest('[data-qok]'),no=e.target.closest('[data-qno]');if(!ok&&!no)return;
- const id=(ok||no).dataset[ok?'qok':'qno'],q=S.requests.find(x=>x.id===id);if(!q)return;const p=pById(q.person_id),who=p?pName(p):'용사';
+ const id=(ok||no).dataset[ok?'qok':'qno'],q=S.requests.find(x=>x.id===id);if(!q)return;const p=pById(q.person_id),who=p?pName(p):'병사';
  let why='';
- if(no){const a=await ask('신청 반려',`${who}의 "${q.label}" 신청을 반려할까요?`,'반려하기',{danger:true,input:'반려 이유 (용사에게 보여요, 비워도 돼요)',ph:'예: 사진 증빙이 없어요'});if(!a)return;why=a.text}
+ if(no){const a=await ask('신청 반려',`${who}의 "${q.label}" 신청을 반려할까요?`,'반려하기',{danger:true,input:'반려 이유 (병사에게 보여요, 비워도 돼요)',ph:'예: 사진 증빙이 없어요'});if(!a)return;why=a.text}
  else if(!await ask('신청 승인',`${who}에게 "${q.label}" 상점 ${q.pts}점을 줄까요?`,'승인하기'))return;
  (ok||no).disabled=true;
  try{await run(sb.rpc('decide_request',{req:id,ok:!!ok,why:why||''}));toast(ok?`${who}에게 상점 ${q.pts}점을 줬어요`:`${who}의 신청을 반려했어요`);await load()}catch(err){fail(err);(ok||no).disabled=false}});
@@ -931,7 +937,7 @@ async function quickGive(pid,iid){const p=pById(pid),it=S.items.find(i=>i.id===i
 const openCats=new Set(),openGrps=new Set();
 // ---------- 다른 소대·중대 인원 찾기 (간부) ----------
 let extT=null;
-function openExt(){dlgPid=null;$('dTitle').textContent='다른 소대·중대 인원 찾기';
+function openExt(){dlgPid=null;$('dTitle').textContent='다른 중대 인원 찾기';
  $('dBody').innerHTML=`<p class="mute" style="margin-top:0">이름으로 찾아 고르세요. 이름·계급·소속만 보이고, 그 부대의 점수와 기록은 보이지 않아요.</p>
   <div class="field"><input id="exQ" type="search" placeholder="이름 (두 글자 이상이면 잘 찾아져요)" autocomplete="off" aria-label="이름"></div>
   <div class="list" id="exL" style="margin-top:10px"><div class="empty">이름을 입력해 주세요.</div></div>
@@ -960,7 +966,14 @@ $('fbSend').onclick=async()=>{const body=$('fbText').value.trim();if(!body)retur
  const TN={me:'내 점수',req:'신청함',add:'기록',board:'현황',people:'인원',log:'내역',set:'설정'};
  try{await run(sb.from('feedback').insert({body,name:meName(),role:ROLE[me.role]||'',screen:TN[lastTab]||''}));$('fbText').value='';toast('보냈어요. 고마워요');await loadFb()}catch(err){fail(err);$('fbSend').disabled=false}};
 let xInit=false,xItemsInit=false;
+async function loadDuty(){const box=$('dutyBox');box.hidden=!(me&&me.is_duty);if(box.hidden)return;
+ try{const r=await run(sb.rpc('duty_candidates'));const o=(r||[]).filter(x=>x.user_id!==me.user_id);
+  $('dutyTo').innerHTML=o.length?'<option value="">넘겨받을 간부 고르기</option>'+o.map(x=>`<option value="${esc(x.user_id)}">${esc([x.rank,x.display_name].filter(Boolean).join(' '))}${x.unit_name?' · '+esc(x.unit_name):''}</option>`).join(''):'<option value="">넘겨받을 간부가 아직 없어요</option>'}catch(e){fail(e)}}
+$('dutyGo').onclick=async()=>{const uid=$('dutyTo').value;if(!uid){toast('넘겨받을 간부를 골라 주세요');return}
+ const nm=$('dutyTo').selectedOptions[0].textContent.split(' · ')[0];const a=await ask('당직사령을 넘길까요?',`${nm}에게 당직사령을 넘겨요. 넘기면 나는 신청함을 처리할 수 없어요.`,'넘기기');if(!a)return;
+ try{await run(sb.rpc('hand_over_duty',{target:uid}));me.is_duty=false;toast(`${nm}에게 당직사령을 넘겼어요`);await checkMe()}catch(err){fail(err)}};
 function renderSet(){
+ loadDuty();
  if(!xInit){xInit=true;setRange('month')}else xInfo();
  $('adminBox').hidden=!isAdmin();$('unitBox').hidden=!isAdmin();$('addItem').hidden=!isAdmin();
  $('itemsBox').querySelector('summary').textContent=`항목표 ${isAdmin()?'보기 · 고치기':'보기'} (${S.items.length}개)`;if(!xItemsInit){xItemsInit=true;if(matchMedia('(min-width:900px)').matches)$('itemsBox').open=true}
@@ -969,8 +982,8 @@ function renderSet(){
   const st=m=>m.blocked?'blocked':m.approved?'active':'pending';
   const uSel=m=>`<select class="mini" data-munit="${esc(m.user_id)}" aria-label="소속 중대"><option value="">소속 중대 없음</option>${S.units.map(u=>`<option value="${esc(u.id)}"${u.id===m.unit_id?' selected':''}>${esc(u.name)}</option>`).join('')}</select>`;
   const isSolK=m=>m.kind==='soldier'||(!m.kind&&SOLDIER_RANKS.includes(m.rank));
-  const eff=m=>!m.approved&&!m.blocked&&m.role==='viewer'&&isSolK(m)?'soldier':m.role;
-  const rSel=m=>{const cur=eff(m),ok=k=>k===cur||k==='viewer'||(isSolK(m)?k==='soldier':k!=='soldier');return `<select class="mini" data-mrole="${esc(m.user_id)}" aria-label="권한">${Object.entries(ROLE).filter(([k])=>ok(k)).map(([k,v])=>`<option value="${k}"${k===cur?' selected':''}>${v}</option>`).join('')}</select>`};
+  const eff=m=>!m.approved&&!m.blocked&&m.role==='viewer'?(isSolK(m)?'soldier':'officer'):m.role;
+  const rSel=m=>{const cur=eff(m),ok=k=>k===cur||(isSolK(m)?k==='soldier':k!=='soldier'&&k!=='plt_officer'&&k!=='viewer');return `<select class="mini" data-mrole="${esc(m.user_id)}" aria-label="권한">${Object.entries(ROLE).filter(([k])=>ok(k)).map(([k,v])=>`<option value="${k}"${k===cur?' selected':''}>${v}</option>`).join('')}</select>`};
   const pSel=m=>{if(eff(m)!=='soldier')return '';const taken=takenSet(m.user_id);
    const cand=S.people.filter(x=>x.active!==false&&x.name===m.display_name&&!taken.has(x.id)&&(!m.unit_id||x.unit_id===m.unit_id));
    const guess=m.person_id||(cand.length===1?cand[0].id:'');const gp=guess&&pById(guess);
@@ -978,7 +991,7 @@ function renderSet(){
   const lSel=m=>{if(eff(m)!=='plt_officer')return '';const ls=plts(S.people.filter(x=>x.unit_id===m.unit_id));if(m.plt&&!ls.includes(m.plt))ls.push(m.plt);
    return `<select class="mini" data-mplt="${esc(m.user_id)}" aria-label="소속 소대"><option value="">소대 고르기</option>${ls.map(x=>`<option${x===m.plt?' selected':''}>${esc(x)}</option>`).join('')}</select>`};
   const dChk=m=>eff(m)==='soldier'?'':`<label class="mini" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" data-mduty="${esc(m.user_id)}"${m.is_duty?' checked':''}>당직사령</label>`;
-  const who=m=>`<span class="who"><span class="kb ${isSolK(m)?'s':'o'}">${isSolK(m)?'용사':'간부'}</span><b>${m.rank?esc(m.rank)+' ':''}${esc(m.display_name||'(이름 없음)')}</b><div>${esc(m.email)}</div></span>`;
+  const who=m=>`<span class="who"><span class="kb ${isSolK(m)?'s':'o'}">${isSolK(m)?'병사':'간부'}</span><b>${m.rank?esc(m.rank)+' ':''}${esc(m.display_name||'(이름 없음)')}</b><div>${esc(m.email)}</div></span>`;
   const row=m=>{const me1=m.user_id===me.user_id,k=st(m);
    if(k==='pending')return `<div class="item">${who(m)}${rSel(m)}${uSel(m)}${lSel(m)}${pSel(m)}<button type="button" class="btn" data-mact="approve" data-uid="${esc(m.user_id)}">승인</button><button type="button" class="btn ghost" data-mact="reject" data-uid="${esc(m.user_id)}">거절</button></div>`;
    if(k==='active')return `<div class="item">${who(m)}${me1?`<span class="mini">${ROLE[m.role]} · 나</span>`:rSel(m)}${uSel(m)}${lSel(m)}${pSel(m)}${dChk(m)}${me1?'':`<button type="button" class="btn ghost" data-mact="kick" data-uid="${esc(m.user_id)}">내보내기</button>`}</div>`;
@@ -1095,7 +1108,7 @@ $('memberList').addEventListener('change',async e=>{const d=e.target.dataset,v=e
   else if(d.munit){await run(sb.from('members').update({unit_id:v||null,person_id:null,plt:''}).eq('user_id',uid));if(me.user_id===uid)me.unit_id=v||null;toast('소속 중대를 바꿨어요')}
   else if(d.mplt){await run(sb.from('members').update({plt:v}).eq('user_id',uid));toast(v?`소속 소대를 ${v}로 정했어요`:'소속 소대를 비웠어요')}
   else if(d.mperson){await run(sb.from('members').update({person_id:v||null}).eq('user_id',uid));toast(v?'명단과 연결했어요':'명단 연결을 풀었어요')}
-  else if(d.mduty){await run(sb.from('members').update({is_duty:e.target.checked}).eq('user_id',uid));if(me.user_id===uid)me.is_duty=e.target.checked;toast(e.target.checked?(me.user_id===uid?'당직사령으로 정했어요. 신청함이 보여요':'당직사령으로 정했어요. 그 사람 화면에 신청함이 생겨요'):'당직사령에서 뺐어요')}
+  else if(d.mduty){if(e.target.checked)await run(sb.rpc('hand_over_duty',{target:uid}));else await run(sb.from('members').update({is_duty:false}).eq('user_id',uid));me.is_duty=e.target.checked&&me.user_id===uid?true:(e.target.checked?false:(me.user_id===uid?false:me.is_duty));toast(e.target.checked?(me.user_id===uid?'당직사령으로 정했어요. 신청함이 보여요':'당직사령으로 정했어요. 그 사람 화면에 신청함이 생겨요'):'당직사령에서 뺐어요')}
   await load()}catch(err){fail(err);await load()}});
 function ask(title,text,ok,o={}){return new Promise(res=>{const d=$('cfm');$('cTitle').textContent=title;$('cText').textContent=text;$('cOk').textContent=ok;
  $('cOk').classList.toggle('danger',!!o.danger);$('cInF').hidden=!o.input;if(o.input){$('cInL').textContent=o.input;$('cIn').value='';$('cIn').placeholder=o.ph||''}
@@ -1105,7 +1118,7 @@ $('memberList').addEventListener('click',async e=>{const pkb=e.target.closest('b
   if(act==='approve'){const row=b.closest('.item'),g=a=>{const x=row.querySelector(`[${a}]`);return x?x.value:undefined};
    const upd={approved:true,blocked:false},role=g('data-mrole'),unit=g('data-munit'),pid=g('data-mperson'),plt=g('data-mplt');
    if(role)upd.role=role;if(unit!==undefined)upd.unit_id=unit||null;if(pid!==undefined)upd.person_id=pid||null;if(plt!==undefined)upd.plt=plt;
-   if(upd.role==='soldier'&&!upd.person_id){toast('용사는 중대를 고르고 명단에서 누구인지 연결한 뒤 승인해 주세요');return}
+   if(upd.role==='soldier'&&!upd.person_id){toast('병사는 중대를 고르고 명단에서 누구인지 연결한 뒤 승인해 주세요');return}
    if(upd.role==='plt_officer'&&!upd.plt){toast('소대 간부는 소속 소대를 고른 뒤 승인해 주세요');return}
    await run(sb.from('members').update(upd).eq('user_id',uid));toast(`${jo(nm,'을','를')} ${ROLE[upd.role||m.role]} 권한으로 승인했어요`)}
   else if(act==='reject'){if(!await ask('가입 요청 거절',`${nm}의 가입 요청을 거절할까요? 이 계정은 막은 계정으로 옮겨지고, 다시 가입해도 목록에 뜨지 않아요.`,'거절하기',{danger:true}))return;await run(sb.from('members').update({approved:false,blocked:true}).eq('user_id',uid));toast(`${nm}의 가입 요청을 거절했어요`)}
