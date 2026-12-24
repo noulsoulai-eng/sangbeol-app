@@ -352,6 +352,7 @@ dialog{border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .dh{background:linear-gradient(160deg,#4a5730,#3f4a24)}
 details.bfilt>summary{list-style:none}details.bfilt>summary::-webkit-details-marker{display:none}details.bfilt>summary::before{content:'▸';margin-right:6px}details.bfilt[open]>summary::before{content:'▾'}
 #sumBox{display:none!important}
+.rolehelp{margin:0 0 4px;padding-left:18px;line-height:1.6}.rolehelp li{margin:2px 0}
 /* 로그인 첫 화면 */
 body.on-auth header{display:none}
 #auth{padding-top:28px}
@@ -527,7 +528,15 @@ body.on-auth header{display:none}
   <div id="adminBox" hidden>
    <h2>가입 승인과 권한 (관리자만 보여요)</h2>
    <div class="card">
-    <p class="mute" style="margin-top:0"><b>관리자</b>는 모든 중대와 항목·권한을 관리해요. <b>중대 간부</b>는 소속 중대에서만 상벌점을 주고 인원을 추가·수정해요. <b>소대 간부</b>는 소속 소대에서만 주고 고쳐요. <b>용사</b>는 명단의 본인과 연결하면 자기 점수만 보고 상점을 신청해요. <b>열람만</b>은 소속 중대 기록을 보기만 해요. <b>당직사령</b>에 체크한 사람은 모든 중대의 상점 신청을 승인·반려해요. 당직이 바뀌면 체크를 옮겨 주세요.</p>
+    <ul class="mute rolehelp">
+     <li><b>관리자</b>: 모든 중대의 기록·인원·항목·권한을 관리해요.</li>
+     <li><b>중대 간부</b>: 소속 중대 기록을 보고 인원을 추가·수정해요. 상점·벌점은 다른 중대·소대 용사에게도 줄 수 있어요.</li>
+     <li><b>소대 간부</b>: 소속 소대 기록을 보고 인원을 추가·수정해요. 상점·벌점은 다른 소대·중대 용사에게도 줄 수 있어요.</li>
+     <li><b>용사</b>: 명단의 본인과 연결하면 자기 점수만 보고 상점을 신청해요.</li>
+     <li><b>열람만</b>: 소속 중대 기록을 보기만 해요.</li>
+     <li><b>당직사령</b>(체크): 모든 중대의 상점 신청을 승인·반려해요. 당직이 바뀌면 체크를 옮겨 주세요.</li>
+    </ul>
+    <p class="mute" style="margin-top:4px">간부는 소속 범위의 기록을 고치거나 지울 수 있어요. 소속 밖 용사에게 준 기록은 자기가 준 것만 고치거나 지울 수 있어요. 다른 소대·중대 용사는 기록 탭의 <b>+ 다른 소대·중대 인원</b>으로 찾아요.</p>
     <div class="list" id="memberList"></div>
    </div>
   </div>
@@ -736,7 +745,7 @@ function renderHeader(){
  $('utabs').innerHTML=vu.map(u=>`<button type="button" role="tab" aria-selected="${u.id===S.cur}" class="${u.id===S.cur?'on':''}" data-u="${esc(u.id)}">${esc(u.name)}<small>${cnt(u.id)}명</small></button>`).join('')+(isAdmin()&&S.units.length>1?`<button type="button" role="tab" aria-selected="${S.cur==='all'}" class="${S.cur==='all'?'on':''}" data-u="all">전체<small>${cnt('all')}명</small></button>`:'')+(vu.length?'':`<span style="color:#d9dcc8">${isAdmin()?'설정에서 중대를 먼저 만들어 주세요.':'관리자가 소속 중대를 정해 주면 이 중대 기록이 보여요.'}</span>`);
  const ed=canEditCur();$('newBtn').hidden=!ed;$('newBtn2').hidden=!ed;$('bulkBox').hidden=!ed||me.role==='plt_officer';
  document.querySelector('nav [data-tab=add]').hidden=!ed;if(!ed&&tab==='add'){tab='board';showTab('board');return}
- $('roNote').hidden=ed;$('roNote').textContent=!me?'':isDuty()&&!canEditCur()&&me.role!=='admin'?'당직사령이에요. 신청함 탭에서 용사들의 상점 신청을 승인하거나 반려해요. 기록은 모든 중대를 볼 수 있어요.':me.role==='plt_officer'&&!me.plt?'관리자가 소속 소대를 정해 주면 기록할 수 있어요.':me.role==='plt_officer'?`${me.plt} 인원만 기록하고 고칠 수 있어요.`:me.role==='viewer'?`${ROLE.viewer} 권한이라 기록을 보기만 할 수 있어요. 상벌점을 주거나 인원을 바꾸려면 관리자에게 권한을 요청해 주세요.`:!me.unit_id?'관리자가 소속 중대를 정해 주면 상벌점을 주고 인원을 관리할 수 있어요.':S.cur==='all'?'전체 보기에서는 기록할 수 없어요. 위에서 중대를 골라 주세요.':'';
+ $('roNote').hidden=ed;$('roNote').textContent=!me?'':isDuty()&&!canEditCur()&&me.role!=='admin'?'당직사령이에요. 신청함 탭에서 용사들의 상점 신청을 승인하거나 반려해요. 기록은 모든 중대를 볼 수 있어요.':me.role==='plt_officer'&&!me.plt?'관리자가 소속 소대를 정해 주면 기록할 수 있어요.':me.role==='plt_officer'?`${me.plt} 인원을 보고 관리해요. 다른 소대·중대 용사에게 주려면 기록 탭의 + 다른 소대·중대 인원을 눌러 주세요.`:me.role==='viewer'?`${ROLE.viewer} 권한이라 기록을 보기만 할 수 있어요. 상벌점을 주거나 인원을 바꾸려면 관리자에게 권한을 요청해 주세요.`:!me.unit_id?'관리자가 소속 중대를 정해 주면 상벌점을 주고 인원을 관리할 수 있어요.':S.cur==='all'?'전체 보기에서는 기록할 수 없어요. 위에서 중대를 골라 주세요.':'';
  const ps=curPeople(),ids=new Set(ps.map(p=>p.id)),m=ym();let P=0,M=0;
  for(const r of S.records)if(ids.has(r.person_id)&&r.date.startsWith(m)){if(r.type==='plus')P+=r.pts;else M+=r.pts}
  $('sN').textContent=ps.length;$('sP').textContent=P;$('sM').textContent=M;
