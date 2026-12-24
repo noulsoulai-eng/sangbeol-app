@@ -23,3 +23,5 @@ create unique index if not exists members_one_duty on public.members ((true)) wh
 -- 병사는 기다리는 요청의 승인 간부만 바꿀 수 있음, 명단 전역·전출 시 병사 계정 막기/복귀 시 풀기,
 -- push_subscriptions 표, 항목 '솔선수범 용사' → '솔선수범 병사'
 -- (push_config): 알림 서버 키 보관, service_role만 읽음
+
+-- 2026-12-24 적용함 (records_lock_giver): 부여자(by_name)는 기록을 넣는 계정의 계급·이름으로 고정, 수정해도 바뀌지 않음

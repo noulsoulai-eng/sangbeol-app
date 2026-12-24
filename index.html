@@ -493,7 +493,7 @@ body.on-auth header{display:none}
    <p class="mute" id="fHint" style="margin:6px 0 0"></p>
    <div class="row" style="margin-top:10px">
     <div class="field" style="flex:1 1 240px"><label for="fDate">날짜</label><div class="row" style="flex-wrap:nowrap;gap:4px"><input id="fDate" type="date"><button type="button" class="mini" data-day="0">오늘</button><button type="button" class="mini" data-day="1">어제</button></div></div>
-    <div class="field"><label for="fBy">부여자</label><input id="fBy" placeholder="예: 소대장" list="byList"><datalist id="byList"></datalist></div>
+    <div class="field"><label for="fBy">부여자 <span class="mute" style="font-weight:400">(내 계정으로 자동)</span></label><input id="fBy" readonly tabindex="-1" style="background:var(--bg);color:var(--ink)"></div>
    </div>
    <div class="field" style="margin-top:10px"><label for="fReason">사유 (선택)</label><textarea id="fReason" placeholder="구체적인 사유" style="min-height:56px"></textarea></div>
   </div>
@@ -766,7 +766,7 @@ async function checkMe(){
  if(error&&!data){show('auth');$('aErr').textContent='서버에 연결하지 못했어요. 인터넷을 확인하고 아래 다시 시도를 눌러 주세요.';netState(false);return}
  me=data||null;
  if(error||!me||!me.approved||me.blocked){const bl=me&&me.blocked;$('wAgain').hidden=!bl;$('wRetry').hidden=!!bl;$('wTitle').textContent=bl?'가입이 거절되었거나 사용이 막힌 계정이에요':'승인을 기다리는 중';$('wText').textContent=bl?'정보를 잘못 넣었거나 잘못 거절된 거라면 아래 버튼으로 다시 가입 요청을 보낼 수 있어요. 관리자의 승인 대기 목록에 다시 올라가요.':'관리자가 승인하면 바로 쓸 수 있어요. 승인된 뒤 아래 버튼을 눌러 주세요.';show('wait');return}
- if(!$('fBy').value)$('fBy').value=pref.get('by')||meName()||'';
+ $('fBy').value=meName()||'';
  show('app');listen();a2hsRender();if(me.role==='soldier')showTab('me');else if(tab==='me'||(tab==='req'&&!canApprove()))showTab('board');await load();
 }
 function show(w){document.body.classList.toggle('on-auth',w!=='app');$('auth').hidden=w==='app';$('authCard').hidden=w!=='auth';$('waitCard').hidden=w!=='wait';$('app').hidden=w!=='app';$('utabs').hidden=w!=='app';$('sumBox').hidden=w!=='app';if(w!=='app')$('syncNote').textContent=w==='wait'?'':'간부 계정으로 로그인해 주세요.'}
@@ -911,7 +911,7 @@ function renderAdd(){
  $('qbarTxt').textContent=sel.size&&lab.trim()?`${sel.size}명 · ${lab.trim()} · ${type==='plus'?'상점':'벌점'} ${n>0?n:''}점`:'';qbarSync();
  const who=sp.length?(sp.length===1?`${sp[0].rank} ${sp[0].name}`:`${sp[0].name} 외 ${sp.length-1}명`):'사람을 골라 주세요';
  $('sumLine').textContent=!sp.length&&!lab.trim()?'위에서 ① 사람과 ② 항목을 고르면 기록할 수 있어요.':!sp.length?'① 기록할 사람을 위에서 골라 주세요.':!lab.trim()?'② 줄 항목을 위에서 골라 주세요.':`${who} · ${lab.trim()} · ${type==='plus'?'상점':'벌점'} ${n>0?n:0}점 · ${($('fDate').value||today()).slice(5).replace('-','/')}`;
- $('byList').innerHTML=[...new Set(S.records.map(r=>r.by_name).filter(Boolean))].slice(0,20).map(x=>`<option value="${esc(x)}">`).join('');
+ 
 }
 function inPeriod(d,per){if(per==='all')return true;return d.startsWith(per==='month'?ym():ym(-1))}
 function renderPltDash(all,t,per,pl){
@@ -961,7 +961,7 @@ function renderBoard(){
 function recLine(r,showWho=true){
  const p=pById(r.person_id);
  return `<div class="item"><span class="tag ${r.type==='plus'?'p':'m'}">${r.type==='plus'?'상점':'벌점'}</span>
- <span class="who"><b>${esc(r.label)}</b><div>${showWho?`<span style="color:var(--ink);font-weight:600">${esc(pName(p))}</span> · `:''}${esc(r.date.slice(5).replace('-','/'))}${r.by_name?' · '+esc(r.by_name):''}${r.created_name&&r.created_name!==r.by_name?' (입력 '+esc(r.created_name)+')':''}${r.reason?' · '+esc(r.reason):''}</div></span>
+ <span class="who"><b>${esc(r.label)}</b><div>${showWho?`<span style="color:var(--ink);font-weight:600">${esc(pName(p))}</span> · `:''}${esc(r.date.slice(5).replace('-','/'))}${r.by_name?' · '+esc(r.by_name):''}${r.reason?' · '+esc(r.reason):''}</div></span>
  <span class="pt ${r.type==='plus'?'p':'m'}">${r.type==='plus'?'+':'−'}${r.pts}</span>
  ${(p&&!p.ext&&canEdit(p.unit_id,p.plt))||(me&&r.created_by===me.user_id&&me.role!=='soldier')?`<span class="racts"><button type="button" class="mini ed" data-redit="${esc(r.id)}" aria-label="이 기록 고치기"><span>수정</span></button><button type="button" class="x" data-del="${esc(r.id)}" aria-label="이 기록 삭제">✕</button></span>`:''}</div>`;
 }
@@ -1084,7 +1084,7 @@ function quickItems(){const f={};for(const r of S.records)f[r.type+'|'+r.label]=
 function quickHtml(){const q=quickItems(),c=i=>`<button type="button" class="chip ${i.type}" data-qi="${esc(i.id)}"><span class="cl">${esc(i.label)}</span><small>${i.type==='plus'?'+':'−'}${i.pts}</small></button>`;
  return `<div id="qGive"><p class="cat" style="margin-top:14px;color:var(--plus)">상점 한 번에 주기 · 오늘 날짜</p><div class="chips">${q.filter(i=>i.type==='plus').map(c).join('')}</div><p class="cat" style="color:var(--minus)">벌점 한 번에 주기 · 오늘 날짜</p><div class="chips">${q.filter(i=>i.type==='minus').map(c).join('')}</div></div>`}
 async function quickGive(pid,iid){const p=pById(pid),it=S.items.find(i=>i.id===iid);if(!p||!it)return;
- const by_name=pref.get('by')||meName();
+ const by_name=meName();
  if(!await ask(`${p.rank} ${p.name}`,`${it.type==='plus'?'상점':'벌점'} "${it.label}" ${it.pts}점을 오늘 날짜로 기록할까요?`,'기록하기'))return;
  try{const ins=await run(sb.from('records').insert({person_id:p.id,type:it.type,label:it.label,pts:it.pts,reason:'',date:today(),by_name,category:it.category}).select('id'));await load();
   toast(`${p.name}에게 ${it.type==='plus'?'상점':'벌점'} ${it.pts}점을 기록했어요`,()=>run(sb.from('records').delete().in('id',ins.map(x=>x.id))).catch(fail))}catch(err){fail(err)}}
@@ -1192,7 +1192,7 @@ $('saveBtn').onclick=async()=>{
  const it=curItem,category=it?it.category:'',fullLabel=it&&it.mode==='per'?`${label} (${Math.round(+$('fCnt').value||1)}장)`:label;
  const rows=[...sel].map(person_id=>({person_id,type,label:fullLabel,pts,reason,date,by_name,category}));
  $('saveBtn').disabled=true;
- try{$('saveBtn').textContent='기록하는 중…';const ins=await run(sb.from('records').insert(rows).select('id'));pref.set('by',by_name);const n=sel.size,t=type;sel.clear();$('fReason').value='';if(!$('keepItem').checked){curItem=null;$('fLabel').value='';$('fPts').value=1}$('pSearch').value='';await load();
+ try{$('saveBtn').textContent='기록하는 중…';const ins=await run(sb.from('records').insert(rows).select('id'));const n=sel.size,t=type;sel.clear();$('fReason').value='';if(!$('keepItem').checked){curItem=null;$('fLabel').value='';$('fPts').value=1}$('pSearch').value='';await load();
   const ids=ins.map(r=>r.id);toast(`${n}명에게 ${t==='plus'?'상점':'벌점'} ${pts}점을 기록했어요`,()=>run(sb.from('records').delete().in('id',ids)).catch(fail))}
  catch(e){fail(e);renderAdd()}
 };
@@ -1391,11 +1391,11 @@ function openRec(id){const r=S.records.find(x=>x.id===id);if(!r)return;const p=p
   <div class="field"><label for="rLabel">항목</label><input id="rLabel" value="${esc(r.label)}"></div></div>
   <div class="row" style="margin-top:10px"><div class="field" style="flex:0 1 120px"><label for="rPts">점수</label><input id="rPts" type="number" inputmode="numeric" min="1" max="99" value="${r.pts}"></div>
   <div class="field"><label for="rDate">날짜</label><input id="rDate" type="date" value="${esc(r.date)}"></div>
-  <div class="field"><label for="rBy">부여자</label><input id="rBy" value="${esc(r.by_name||'')}"></div></div>
+  <div class="field"><label for="rBy">부여자 <span class="mute" style="font-weight:400">(바꿀 수 없어요)</span></label><input id="rBy" readonly tabindex="-1" style="background:var(--bg)" value="${esc(r.by_name||'')}"></div></div>
   <div class="field" style="margin-top:10px"><label for="rReason">사유</label><textarea id="rReason">${esc(r.reason||'')}</textarea></div>
   <p class="err" id="rErr"></p><button class="btn wide" type="submit">고친 내용 저장</button></form>`;
  dlgPid=null;
- $('rf').onsubmit=async ev=>{ev.preventDefault();const row={type:$('rType').value,label:$('rLabel').value.trim(),pts:Math.round(+$('rPts').value),date:$('rDate').value||r.date,by_name:$('rBy').value.trim(),reason:$('rReason').value.trim()};
+ $('rf').onsubmit=async ev=>{ev.preventDefault();const row={type:$('rType').value,label:$('rLabel').value.trim(),pts:Math.round(+$('rPts').value),date:$('rDate').value||r.date,reason:$('rReason').value.trim()};
   if(!row.label||!(row.pts>0)){$('rErr').textContent='항목과 1점 이상의 점수를 넣어 주세요.';return}
   const old={type:r.type,label:r.label,pts:r.pts,date:r.date,by_name:r.by_name,reason:r.reason};
   try{await run(sb.from('records').update(row).eq('id',id));if(keep){dlgPid=keep}else $('dlg').close();await load();if(keep)fillPerson();toast('기록을 고쳤어요',()=>run(sb.from('records').update(old).eq('id',id)).catch(fail))}catch(e){fail(e)}};
