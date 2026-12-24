@@ -15,3 +15,11 @@ create unique index if not exists members_one_duty on public.members ((true)) wh
 -- 2026-12-24 적용함 (request_drafts): 병사가 받은 상점을 '요청 전(draft)'으로 저장
 -- status에 'draft' 추가, requests_ins/requests_upd(본인 draft만, pending으로 바꿀 땐 승인 간부 필수)/requests_del(draft·pending 본인)
 -- fill_approver_name 트리거를 insert/update 둘 다, draft→pending 때 created_at 새로
+
+-- 2026-12-24 적용함 (cleanup_roles_and_additions): 역할 admin/officer/soldier만, 가입 기본 역할은 종류대로,
+-- can_read_target/can_edit_target/is_officer/is_approver/approver_list에서 소대 간부·열람만·당직 조건 제거,
+-- 안 쓰는 private 함수 7개 삭제, members.is_duty 삭제(모두 false였음),
+-- records.created_name + 트리거(입력한 사람 자동, 부여자 비면 채움, 수정 때 유지),
+-- 병사는 기다리는 요청의 승인 간부만 바꿀 수 있음, 명단 전역·전출 시 병사 계정 막기/복귀 시 풀기,
+-- push_subscriptions 표, 항목 '솔선수범 용사' → '솔선수범 병사'
+-- (push_config): 알림 서버 키 보관, service_role만 읽음

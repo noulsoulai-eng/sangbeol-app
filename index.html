@@ -147,7 +147,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
 #uSum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 #uSum b{font-size:20px;display:block}
 .linkish{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
-@media print{header .utabs,#newBtn,nav,.noprint,.toast,#roNote,.tbar,#bulkBox,.row:has(#bPeriod){display:none!important}body{background:#fff;color:#000;padding:0}header{background:#fff;color:#000;padding:0 0 8px}#board{display:block}.item{break-inside:avoid;border-color:#999}}
+@media print{header .utabs,nav,.noprint,.toast,#roNote,.tbar,#bulkBox,.row:has(#bPeriod){display:none!important}body{background:#fff;color:#000;padding:0}header{background:#fff;color:#000;padding:0 0 8px}#board{display:block}.item{break-inside:avoid;border-color:#999}}
 @media(min-width:900px){
  body{padding-bottom:0}
  #app{display:flex;flex-direction:column}#app>nav{order:-1}#app>main,#app>#skel{width:100%;box-sizing:border-box}
@@ -166,7 +166,6 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
 @media(max-width:600px){
  header{padding:10px 12px}
  header h1{font-size:18px;gap:8px} header h1 svg{width:24px;height:24px}
- #newBtn{padding:6px 12px;min-height:40px;font-size:15px}
  .utabs{margin-top:10px;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none}.utabs::-webkit-scrollbar{display:none}
  .utabs button{flex:none;padding:6px 14px;min-height:40px;font-size:15px}
  .sum{margin-top:10px;gap:6px}.sum div{padding:6px 10px;border-radius:10px}.sum b{font-size:20px}.sum span{font-size:12px}
@@ -248,7 +247,6 @@ details.icat>.chips{padding:2px 0 12px}
 }
 @media(max-width:380px){
  header h1{font-size:17px}
- #newBtn{font-size:14px;padding:6px 10px}
  .sum div{padding:6px 8px}.sum span{font-size:11px}
  nav button{font-size:11px}
 }
@@ -353,8 +351,23 @@ dialog{border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 details.bfilt>summary{list-style:none}details.bfilt>summary::-webkit-details-marker{display:none}details.bfilt>summary::before{content:'▸';margin-right:6px}details.bfilt[open]>summary::before{content:'▾'}
 #sumBox{display:none!important}
 .rolehelp{margin:0 0 4px;padding-left:18px;line-height:1.6}.rolehelp li{margin:2px 0}
-#newBtn,#newBtn2{display:none!important}.joinbox{border-left:4px solid var(--accent,#5b6b2f)}.jrow{flex-wrap:wrap;gap:8px}.jrow select{min-height:40px}
+.joinbox{border-left:4px solid var(--accent,#5b6b2f)}.jrow{flex-wrap:wrap;gap:8px}.jrow select{min-height:40px}
 .draftbox{border-left:4px solid var(--plus)}#draftList .item{display:flex;flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap}#draftList .who{flex:1 1 160px}.dacts{display:flex;gap:6px}
+/* 항목 고르기 창 */
+.ipk-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ipk-btn .ipk-n{flex:1;line-height:1.35}.ipk-btn .ipk-arrow{color:var(--mute)}
+#ipk{padding:0;width:min(560px,96vw);max-height:88vh;border:0;border-radius:16px;overflow:hidden}
+#ipk[open]{display:flex;flex-direction:column}
+.ipk-s{padding:10px 14px;border-bottom:1px solid var(--line)}.ipk-s input{width:100%;box-sizing:border-box}
+.ipk-l{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
+.ipk-c{position:sticky;top:0;z-index:1;padding:8px 16px;background:var(--bg);color:var(--ink);font-weight:700;font-size:14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.ipk-c small{color:var(--mute);font-weight:500}
+.ipk-i{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 16px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;text-align:left;cursor:pointer}
+.ipk-i .ipk-n{flex:1;line-height:1.4;word-break:keep-all}
+.ipk-i.on{background:var(--pendbg,#eef3e2)}.ipk-i.on .ipk-n{font-weight:700}
+.ipk-p{flex:none;padding:3px 9px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;background:rgba(37,99,235,.1);color:var(--plus)}
+.ipk-p.m{background:rgba(220,38,38,.1);color:var(--minus)}
+.ipk-empty{padding:24px 16px;color:var(--mute);text-align:center}
 /* 로그인 첫 화면 */
 body.on-auth header{display:none}
 #auth{padding-top:28px}
@@ -371,7 +384,7 @@ body.on-auth header{display:none}
  <div class="wrap">
   <div class="top">
    <h1><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2l11 4v8c0 7-5 12-11 14C9 26 4 21 4 14V6z" fill="#d9c98f"/><path d="M10 15l4 4 7-8" stroke="#3f4a24" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>중대 상벌점<small id="hUnit" style="font-weight:400;opacity:.85"></small></span></h1>
-   <button class="btn" id="newBtn" type="button" hidden style="background:#d9c98f;color:#2c3419">+ 신병 추가</button>
+   
   </div>
   <div class="utabs" id="utabs" role="tablist" aria-label="중대" hidden></div>
   <div class="sum" id="sumBox" hidden>
@@ -468,7 +481,7 @@ body.on-auth header{display:none}
   <h2>상점 신청</h2>
   <div class="card" id="reqForm">
    <p class="mute" style="margin-top:0">상점 받을 일을 했으면 승인받을 간부를 골라 신청해요. 그 간부가 승인하면 내 점수에 들어가요.</p>
-   <div class="field"><label for="qItem">항목</label><select id="qItem"></select></div>
+   <div class="field"><label for="qItemBtn">항목</label><select id="qItem" hidden aria-hidden="true" tabindex="-1"></select><button type="button" class="ipk-btn" id="qItemBtn"><span class="ipk-n">항목을 고르세요</span><span class="ipk-arrow">▾</span></button></div>
    <div class="row" style="margin-top:10px">
     <div class="field" style="flex:1 1 100px"><label for="qPts">점수</label><input id="qPts" type="number" inputmode="numeric" min="1" max="99" value="1"></div>
     <div class="field" style="flex:1 1 150px"><label for="qDate">한 날짜</label><input id="qDate" type="date"></div></div>
@@ -501,7 +514,6 @@ body.on-auth header{display:none}
    <div class="field grow"><label for="qSearch">이름 검색</label><input id="qSearch" type="search" placeholder="이름"></div>
    <div class="field" style="flex:0 1 150px"><label for="qPlt">소대</label><select id="qPlt"></select></div>
    <label class="row" style="min-height:44px;gap:6px;font-size:15px"><input type="checkbox" id="qOld" style="width:22px;min-height:22px"> 전역·전출자도 보기</label>
-   <button class="btn" id="newBtn2" type="button">+ 신병 추가</button>
   </div>
   <div class="scroll"><table class="tbl stack" id="ptbl"><thead><tr><th>소대</th><th>계급</th><th>이름</th><th>전입일</th><th>상점</th><th>벌점</th><th>합계</th><th>관리</th></tr></thead><tbody></tbody></table></div>
   <p class="mute" id="pFoot"></p>
@@ -526,8 +538,17 @@ body.on-auth header{display:none}
   </details>
   <div id="uSum" class="sum" style="margin:14px 0 0" hidden></div>
   <div class="row" style="justify-content:space-between;margin-top:8px"><h2 id="bTitle" style="margin:14px 0 10px">인원별 현황</h2>
-   <div class="row noprint"><button class="btn ghost" id="dlCsv" type="button">엑셀 파일로 받기</button><button class="btn ghost" id="printBtn" type="button">인쇄</button></div></div>
+   <div class="row noprint"><button class="btn ghost" id="toExp" type="button">엑셀로 내보내기</button><button class="btn ghost" id="printBtn" type="button">인쇄</button></div></div>
   <div class="list" id="board"></div>
+  <details class="card noprint" id="expBox" style="margin-top:14px"><summary><b>엑셀로 내보내기</b> <span class="mute">기간 정해서</span></summary>
+   <p class="mute" style="margin-top:0">지금 보고 있는 중대의 기록을 기간을 정해 내보내요. 파일로 받거나, 복사해서 엑셀·구글 시트에 붙여 넣으면 표가 돼요.</p>
+   <div class="row"><button type="button" class="mini" data-xr="month">이번 달</button><button type="button" class="mini" data-xr="last">지난달</button><button type="button" class="mini" data-xr="7">최근 7일</button><button type="button" class="mini" data-xr="30">최근 30일</button><button type="button" class="mini" data-xr="all">전체</button></div>
+   <div class="row" style="margin-top:10px"><div class="field"><label for="xFrom">시작일</label><input id="xFrom" type="date"></div><div class="field"><label for="xTo">종료일</label><input id="xTo" type="date"></div></div>
+   <p class="mute" id="xInfo"></p>
+   <div class="row">
+    <button class="btn" id="dlCsv" type="button">엑셀 파일로 받기</button><button class="btn ghost" id="copyCsv" type="button">엑셀용 표 복사</button>
+   </div>
+  <textarea id="copyBox" hidden aria-label="복사할 내용" style="margin-top:10px;width:100%"></textarea></details>
  </section>
 
  <section id="tab-log" hidden>
@@ -576,22 +597,11 @@ body.on-auth header{display:none}
    <button class="btn wide" id="addItem" type="button" style="margin-top:12px">+ 항목 추가</button>
    <p class="mute" id="itemNote"></p>
   </details>
-  <h2>엑셀로 내보내기</h2>
-  <div class="card">
-   <p class="mute" style="margin-top:0">지금 보고 있는 중대의 기록을 기간을 정해 복사해요. 엑셀이나 구글 시트에 붙여 넣으면 바로 표가 돼요.</p>
-   <div class="row"><button type="button" class="mini" data-xr="month">이번 달</button><button type="button" class="mini" data-xr="last">지난달</button><button type="button" class="mini" data-xr="7">최근 7일</button><button type="button" class="mini" data-xr="30">최근 30일</button><button type="button" class="mini" data-xr="all">전체</button></div>
-   <div class="row" style="margin-top:10px"><div class="field"><label for="xFrom">시작일</label><input id="xFrom" type="date"></div><div class="field"><label for="xTo">종료일</label><input id="xTo" type="date"></div></div>
-   <p class="mute" id="xInfo"></p>
-   <div class="row">
-    <button class="btn" id="copyCsv" type="button">엑셀용 표 복사</button>
-   </div>
-  </div>
   <h2>계정</h2>
   <div class="card">
    <div class="row">
     <button class="btn ghost" id="logout" type="button">로그아웃</button>
    </div>
-   <textarea id="copyBox" hidden aria-label="복사할 내용" style="margin-top:10px"></textarea>
    <p class="mute" id="meLine"></p>
   </div>
  </section>
@@ -610,6 +620,7 @@ body.on-auth header{display:none}
 
 <div class="toast" id="toast" hidden role="status"><span id="toastMsg"></span><button type="button" id="toastBtn">되돌리기</button></div>
 <dialog id="cfm"><div class="dh"><h3 id="cTitle"></h3></div><div class="db"><p id="cText" style="margin-top:0"></p><div class="field" id="cInF" hidden style="margin-bottom:12px"><label for="cIn" id="cInL"></label><input id="cIn" maxlength="200" autocomplete="off"></div><div class="row"><button class="btn" type="button" id="cOk" style="flex:1"></button><button class="btn ghost" type="button" id="cNo" style="flex:1">취소</button></div></div></dialog>
+<dialog id="ipk" aria-labelledby="ipkT"><div class="dh"><h3 id="ipkT">항목 고르기</h3><button class="x" type="button" id="ipkX" aria-label="닫기">✕</button></div><div class="ipk-s"><input id="ipkQ" type="search" placeholder="항목 이름으로 찾기" autocomplete="off"></div><div class="ipk-l" id="ipkL"></div></dialog>
 <dialog id="dlg"><div class="dh"><h3 id="dTitle"></h3><button class="x" type="button" id="dClose" aria-label="닫기">✕</button></div><div class="db" id="dBody"></div></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
@@ -657,7 +668,7 @@ async function load(){
    S.units=units;S.people=people;S.items=items;S.records=records.map(r=>({...r,date:String(r.date)}));
    if(me&&me.role==='admin')S.members=await run(sb.from('members').select('*').order('created_at'));
    if(me&&me.role==='soldier'&&me.approved){try{S.approvers=await run(sb.rpc('approver_list'))||[]}catch(e){console.error(e);S.approvers=S.approvers||[]}}
-   S.joins=[];if(me&&me.approved&&['admin','officer','plt_officer'].includes(me.role)){try{S.joins=await run(sb.rpc('pending_soldiers'))||[]}catch(e){console.error(e)}}
+   S.joins=[];if(me&&me.approved&&['admin','officer'].includes(me.role)){try{S.joins=await run(sb.rpc('pending_soldiers'))||[]}catch(e){console.error(e)}}
    S.requests=await run(sb.from('requests').select('*').order('created_at',{ascending:false}).limit(500));
    $('syncNote').textContent='PC와 휴대폰이 같은 기록을 봐요. '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+'에 새로 받았어요';
    netState(true);$('app').classList.remove('loading');
@@ -713,10 +724,10 @@ async function checkMe(){
  if(error&&!data){show('auth');$('aErr').textContent='서버에 연결하지 못했어요. 인터넷을 확인하고 아래 다시 시도를 눌러 주세요.';netState(false);return}
  me=data||null;
  if(error||!me||!me.approved||me.blocked){const bl=me&&me.blocked;$('wAgain').hidden=!bl;$('wRetry').hidden=!!bl;$('wTitle').textContent=bl?'가입이 거절되었거나 사용이 막힌 계정이에요':'승인을 기다리는 중';$('wText').textContent=bl?'정보를 잘못 넣었거나 잘못 거절된 거라면 아래 버튼으로 다시 가입 요청을 보낼 수 있어요. 관리자의 승인 대기 목록에 다시 올라가요.':'관리자가 승인하면 바로 쓸 수 있어요. 승인된 뒤 아래 버튼을 눌러 주세요.';show('wait');return}
- if(!$('fBy').value)$('fBy').value=pref.get('by')||me.display_name||'';
- show('app');listen();if(me.role==='soldier')showTab('me');else if(me.role==='plt_officer'&&(tab==='add'||tab==='me'||tab==='req')&&!location.hash.slice(1))showTab('board');else if(tab==='me'||(tab==='req'&&!isDuty())||(tab==='add'&&!['admin','officer','plt_officer'].includes(me.role)))showTab('board');await load();
+ if(!$('fBy').value)$('fBy').value=pref.get('by')||meName()||'';
+ show('app');listen();if(me.role==='soldier')showTab('me');else if(tab==='me'||(tab==='req'&&!canApprove()))showTab('board');await load();
 }
-function show(w){document.body.classList.toggle('on-auth',w!=='app');$('auth').hidden=w==='app';$('authCard').hidden=w!=='auth';$('waitCard').hidden=w!=='wait';$('app').hidden=w!=='app';$('utabs').hidden=w!=='app';$('newBtn').hidden=w!=='app';$('sumBox').hidden=w!=='app';if(w!=='app')$('syncNote').textContent=w==='wait'?'':'간부 계정으로 로그인해 주세요.'}
+function show(w){document.body.classList.toggle('on-auth',w!=='app');$('auth').hidden=w==='app';$('authCard').hidden=w!=='auth';$('waitCard').hidden=w!=='wait';$('app').hidden=w!=='app';$('utabs').hidden=w!=='app';$('sumBox').hidden=w!=='app';if(w!=='app')$('syncNote').textContent=w==='wait'?'':'간부 계정으로 로그인해 주세요.'}
 $('wRetry').onclick=checkMe;
 $('wAgain').onclick=async()=>{$('wAgain').disabled=true;try{const {error}=await sb.rpc('request_again');if(error)throw error;toast('다시 가입 요청을 보냈어요. 관리자가 승인하면 쓸 수 있어요');await checkMe()}catch(e){fail(e)}finally{$('wAgain').disabled=false}};
 const logout=async()=>{await sb.auth.signOut();if(rt){sb.removeChannel(rt);rt=null}S.records=[];S.people=[];checkMe()};
@@ -737,34 +748,50 @@ const cho=w=>[...String(w)].map(ch=>{const c=ch.charCodeAt(0)-0xAC00;return c>=0
 const nameMatch=(n,q)=>!q||n.includes(q)||cho(n).includes(q);
 const textMatch=(t,q)=>!q||t.replace(/\s/g,'').includes(q.replace(/\s/g,''))||cho(t).includes(q);
 const isAdmin=()=>!!me&&me.role==='admin';
-const canEdit=(u,plt)=>isAdmin()||(!!me&&!!me.unit_id&&u===me.unit_id&&(me.role==='officer'||(me.role==='plt_officer'&&!!me.plt&&(plt===undefined||plt===me.plt))));
+const canEdit=(u,plt)=>isAdmin()||(!!me&&!!me.unit_id&&u===me.unit_id&&me.role==='officer');
 const canEditCur=()=>S.cur==='all'?isAdmin():canEdit(S.cur);
 const isSoldier=()=>!!me&&me.role==='soldier';
-const isDuty=()=>!!me&&!!me.approved&&['admin','officer','plt_officer'].includes(me.role);
-const ROLE={admin:'관리자',officer:'간부',plt_officer:'간부(소대만)',soldier:'병사',viewer:'열람만'};
+const canApprove=()=>!!me&&!!me.approved&&['admin','officer'].includes(me.role);
+const ROLE={admin:'관리자',officer:'간부',soldier:'병사'};
 const SOLDIER_RANKS=['이병','일병','상병','병장'];
+const ptsBadge=i=>{const sg=i.type==='minus'?'−':'+';return i.mode==='upto'?`최대 ${sg}${i.pts}`:i.mode==='per'?`장당 ${sg}${i.pts}`:`${sg}${i.pts}`};
+let ipkRes=null,ipkItems=[],ipkCur='';
+function ipkRender(){const q=$('ipkQ').value.trim().replace(/\s+/g,'');const its=ipkItems.filter(i=>!q||i.label.replace(/\s+/g,'').includes(q)||(i.category||'').includes(q));
+ const cats=[...new Set(its.map(i=>i.category||'기타'))];
+ $('ipkL').innerHTML=cats.map(c=>{const ci=its.filter(i=>(i.category||'기타')===c);return `<div class="ipk-c">${esc(c)}<small>${ci.length}개</small></div>`+ci.map(i=>`<button type="button" class="ipk-i${i.id===ipkCur?' on':''}" data-ipk="${esc(i.id)}"><span class="ipk-n">${esc(i.label)}</span><span class="ipk-p${i.type==='minus'?' m':''}">${esc(ptsBadge(i))}</span></button>`).join('')}).join('')||'<div class="ipk-empty">찾는 항목이 없어요.</div>'}
+function pickItem(title,items,cur){$('ipkT').textContent=title;ipkItems=items;ipkCur=cur||'';$('ipkQ').value='';ipkRender();$('ipk').showModal();$('ipkL').scrollTop=0;
+ const on=$('ipkL').querySelector('.ipk-i.on');if(on)on.scrollIntoView({block:'center'});return new Promise(r=>ipkRes=r)}
+$('ipkQ').oninput=ipkRender;$('ipkX').onclick=()=>$('ipk').close();
+$('ipk').addEventListener('close',()=>{if(ipkRes){ipkRes(null);ipkRes=null}});
+$('ipk').addEventListener('click',e=>{if(e.target===$('ipk')){$('ipk').close();return}const b=e.target.closest('[data-ipk]');if(!b)return;const r=ipkRes;ipkRes=null;$('ipk').close();r&&r(b.dataset.ipk)});
+function pickPerson(title,list){$('ipkT').textContent=title;ipkItems=[];ipkCur='';$('ipkQ').value='';
+ const draw=()=>{const q=$('ipkQ').value.trim();const ls=list.filter(a=>!q||nameMatch(a.display_name||'',q)||(a.rank||'').includes(q)||(a.unit_name||'').includes(q));
+  $('ipkL').innerHTML=ls.map(a=>`<button type="button" class="ipk-i" data-ipk="${esc(a.user_id)}"><span class="ipk-n">${esc([a.rank,a.display_name].filter(Boolean).join(' '))}</span><span class="mute" style="font-size:13px">${esc(a.unit_name||'')}</span></button>`).join('')||'<div class="ipk-empty">찾는 간부가 없어요.</div>'};
+ $('ipkQ').oninput=draw;draw();$('ipk').showModal();return new Promise(r=>ipkRes=r).finally(()=>{$('ipkQ').oninput=ipkRender})}
+function notifyFn(body){try{if(sb.functions&&sb.functions.invoke)sb.functions.invoke('notify',{body}).catch(()=>{})}catch(e){}}
+const notifyReq=ids=>{if(ids&&ids.length)notifyFn({kind:'request',ids})};
 const ptsText=i=>i.mode==='upto'?i.pts+'점 이내':i.mode==='per'?'장당 '+i.pts+'점':i.pts+'점';
 
 function renderHeader(){
  const sol=isSoldier();
- document.querySelectorAll('nav [data-tab]').forEach(b=>{const t=b.dataset.tab;if(t==='add')return;b.hidden=sol?!(t==='me'||t==='set'):t==='me'?true:t==='req'?!isDuty():false});
- const pend=(S.requests||[]).filter(r=>r.status==='pending'&&me&&(r.approver===me.user_id||(isAdmin()&&!r.approver))).length;const pm=isAdmin()?(S.members||[]).filter(m=>!m.approved&&!m.blocked&&!isSolSignup(m)).length:0;const pj=(S.joins||[]).length;const nd=myDrafts().length;$('meBadge').hidden=!nd;$('meBadge').textContent=nd;$('pplBadge').hidden=!pj;$('pplBadge').textContent=pj;$('setBadge').hidden=!pm;$('setBadge').textContent=pm;$('reqBadge').hidden=!(isDuty()&&pend);$('reqBadge').textContent=pend;
+ document.querySelectorAll('nav [data-tab]').forEach(b=>{const t=b.dataset.tab;if(t==='add')return;b.hidden=sol?!(t==='me'||t==='set'):t==='me'?true:t==='req'?!canApprove():false});
+ const pend=(S.requests||[]).filter(r=>r.status==='pending'&&me&&(r.approver===me.user_id||(isAdmin()&&!r.approver))).length;const pm=isAdmin()?(S.members||[]).filter(m=>!m.approved&&!m.blocked&&!isSolSignup(m)).length:0;const pj=(S.joins||[]).length;const nd=myDrafts().length;$('meBadge').hidden=!nd;$('meBadge').textContent=nd;$('pplBadge').hidden=!pj;$('pplBadge').textContent=pj;$('setBadge').hidden=!pm;$('setBadge').textContent=pm;$('reqBadge').hidden=!(canApprove()&&pend);$('reqBadge').textContent=pend;
  const sl=$('sN').nextElementSibling;
  $('sumBox').hidden=sol;
- if(sol){$('utabs').hidden=true;$('newBtn').hidden=true;$('roNote').hidden=true;document.querySelector('nav [data-tab=add]').hidden=true;
+ if(sol){$('utabs').hidden=true;$('roNote').hidden=true;document.querySelector('nav [data-tab=add]').hidden=true;
   const mine=S.records.filter(r=>r.person_id===me.person_id),m=ym();let P=0,M=0,N=0;
   for(const r of mine){N+=r.type==='plus'?r.pts:-r.pts;if(r.date.startsWith(m)){if(r.type==='plus')P+=r.pts;else M+=r.pts}}
   $('hUnit').textContent='';$('sN').textContent=(N>0?'+':'')+N;sl.textContent='내 합계';$('sP').textContent=P;$('sM').textContent=M;
   if(tab!=='me'&&tab!=='set'){showTab('me');return}return}
- sl.textContent='인원';$('utabs').hidden=false;$('hUnit').textContent=!isAdmin()&&me&&me.unit_id?' · '+unitName(me.unit_id)+(me.role==='plt_officer'&&me.plt?' '+me.plt:''):'';
+ sl.textContent='인원';$('utabs').hidden=false;$('hUnit').textContent=!isAdmin()&&me&&me.unit_id?' · '+unitName(me.unit_id):'';
  if(!isAdmin())S.cur=me&&me.unit_id||'';
  else if(S.cur!=='all'&&!S.units.some(u=>u.id===S.cur))S.cur=S.units.some(u=>u.id===me.unit_id)?me.unit_id:S.units[0]?S.units[0].id:'all';
  const vu=isAdmin()?S.units:S.units.filter(u=>u.id===S.cur);
  const cnt=id=>S.people.filter(p=>p.active!==false&&(id==='all'||p.unit_id===id)).length;
  $('utabs').innerHTML=vu.map(u=>`<button type="button" role="tab" aria-selected="${u.id===S.cur}" class="${u.id===S.cur?'on':''}" data-u="${esc(u.id)}">${esc(u.name)}<small>${cnt(u.id)}명</small></button>`).join('')+(isAdmin()&&S.units.length>1?`<button type="button" role="tab" aria-selected="${S.cur==='all'}" class="${S.cur==='all'?'on':''}" data-u="all">전체<small>${cnt('all')}명</small></button>`:'')+(vu.length?'':`<span style="color:#d9dcc8">${isAdmin()?'설정에서 중대를 먼저 만들어 주세요.':'관리자가 소속 중대를 정해 주면 이 중대 기록이 보여요.'}</span>`);
- const ed=canEditCur();$('newBtn').hidden=!ed;$('newBtn2').hidden=!ed;$('bulkBox').hidden=!ed||me.role==='plt_officer';
+ const ed=canEditCur();$('bulkBox').hidden=!ed;
  document.querySelector('nav [data-tab=add]').hidden=!ed;if(!ed&&tab==='add'){tab='board';showTab('board');return}
- $('roNote').hidden=ed;$('roNote').textContent=!me?'':me.role==='plt_officer'&&!me.plt?'관리자가 소속 소대를 정해 주면 기록할 수 있어요.':me.role==='plt_officer'?`${me.plt} 인원을 보고 관리해요. 다른 소대·중대 병사에게 주려면 기록 탭의 + 다른 소대·중대 인원을 눌러 주세요.`:me.role==='viewer'?`${ROLE.viewer} 권한이라 기록을 보기만 할 수 있어요. 상벌점을 주거나 인원을 바꾸려면 관리자에게 권한을 요청해 주세요.`:!me.unit_id?'관리자가 소속 중대를 정해 주면 상벌점을 주고 인원을 관리할 수 있어요.':S.cur==='all'?'전체 보기에서는 기록할 수 없어요. 위에서 중대를 골라 주세요.':'';
+ $('roNote').hidden=ed;$('roNote').textContent=!me?'':!me.unit_id?'관리자가 소속 중대를 정해 주면 상벌점을 주고 인원을 관리할 수 있어요.':S.cur==='all'?'전체 보기에서는 기록할 수 없어요. 위에서 중대를 골라 주세요.':'';
  const ps=curPeople(),ids=new Set(ps.map(p=>p.id)),m=ym();let P=0,M=0;
  for(const r of S.records)if(ids.has(r.person_id)&&r.date.startsWith(m)){if(r.type==='plus')P+=r.pts;else M+=r.pts}
  $('sN').textContent=ps.length;$('sP').textContent=P;$('sM').textContent=M;
@@ -775,14 +802,14 @@ function renderAdd(){
  const all=curPeople();pltOptions($('pPlt'),all);
  const q=$('pSearch').value.trim(),pl=$('pPlt').value,tm=tallies('month');
  const vis=all.filter(p=>(!pl||p.plt===pl)&&nameMatch(p.name,q)).sort((a,b)=>(a.plt||'').localeCompare(b.plt||'','ko',{numeric:true})||RANKS.indexOf(b.rank)-RANKS.indexOf(a.rank)||a.name.localeCompare(b.name,'ko'));
- for(const id of [...sel])if(!all.some(p=>p.id===id)&&!(EXT[id]&&(me.role==='officer'||me.role==='plt_officer')))sel.delete(id);
+ for(const id of [...sel])if(!all.some(p=>p.id===id)&&!(EXT[id]&&me.role==='officer'))sel.delete(id);
  const chip=p=>{const x=tm[p.id],N=x?x.p-x.m:0;return `<button type="button" class="chip${sel.has(p.id)?' on':''}" data-p="${esc(p.id)}">${esc(p.name)}<small>${esc(p.rank)}</small>${N?`<span class="net ${N>0?'p':'m'}" title="이번 달 합계">${N>0?'+':''}${N}</span>`:''}</button>`};
  const groups=[...new Set(vis.map(p=>p.plt||'소대 없음'))];
  const wideP=matchMedia('(min-width:900px)').matches;
  $('pChips').innerHTML=vis.length?groups.map(g=>{const ps=vis.filter(p=>(p.plt||'소대 없음')===g),on=ps.every(p=>sel.has(p.id));const nsel=ps.filter(p=>sel.has(p.id)).length,op=wideP||vis.length<=30||!!q||openGrps.has(g);
   return `<details class="pgrp" data-g="${esc(g)}"${op?' open':''}><summary class="gh"><b>${esc(g)} · ${ps.length}명${nsel?` <span class="mute">(${nsel}명 고름)</span>`:''}</b><button type="button" class="mini" data-grp="${esc(g)}">${on?'선택 해제':'소대 전체 선택'}</button></summary><div class="chips">${ps.map(chip).join('')}</div></details>`}).join(''):`<p class="mute">${!all.length?(S.units.length?'인원이 없어요. 인원 탭에서 신병 추가를 눌러 넣어 주세요.':'설정에서 중대를 먼저 만들어 주세요.'):'찾는 이름이 없어요.'}</p>`;
  $('pChips').dataset.vis=vis.map(p=>p.id).join(',');
- $('pExt').hidden=!(me&&(me.role==='officer'||me.role==='plt_officer'));
+ $('pExt').hidden=!(me&&me.role==='officer');
  const sp=[...sel].map(pById).filter(Boolean);
  $('selBar').hidden=!sp.length;
  $('selBar').innerHTML=sp.map(p=>`<button type="button" class="tagx" data-unsel="${esc(p.id)}" aria-label="${esc(p.name)} 선택 빼기">${esc(p.ext?pName(p):p.rank+' '+p.name)}<span aria-hidden="true">×</span></button>`).join('')+(sp.length?'<button type="button" class="mini" id="selClear">모두 비우기</button>':'');
@@ -817,14 +844,14 @@ function renderAdd(){
 }
 function inPeriod(d,per){if(per==='all')return true;return d.startsWith(per==='month'?ym():ym(-1))}
 function renderPltDash(all,t,per,pl){
- const PER={month:'이번 달',last:'지난달',all:'전체 기간'}[per],isPlt=me&&me.role==='plt_officer';
- const myPlt=isPlt?me.plt:pl;const ps=all.filter(p=>!myPlt||p.plt===myPlt);
+ const PER={month:'이번 달',last:'지난달',all:'전체 기간'}[per];
+ const myPlt=pl;const ps=all.filter(p=>!myPlt||p.plt===myPlt);
  const sumOf=list=>{let P=0,M=0;for(const p of list){const x=t[p.id];if(x){P+=x.p;M+=x.m}}return{P,M}};
  let h='';
  // 중대 간부·관리자: 소대별 한눈에 (누르면 그 소대만)
  const pls=plts(all);
  if(!myPlt){const v=sumOf(all);h+=`<div class="card dash"><div class="dash-h"><b>${S.cur==='all'?'전체 중대':esc(unitName(S.cur))} 한눈에 보기</b><span class="mute">${PER}</span></div><div class="dash-n"><div><b>${all.length}</b><span>인원</span></div><div class="p"><b>${v.P}</b><span>상점</span></div><div class="m"><b>${v.M}</b><span>벌점</span></div></div></div>`}
- if(!isPlt&&S.cur!=='all'&&pls.length>1){h+=`<div class="pltgrid">${pls.map(x=>{const v=sumOf(all.filter(p=>p.plt===x));return `<button type="button" class="pltcard${x===pl?' on':''}" data-pltpick="${esc(x)}"><b>${esc(x)}</b><span>${all.filter(p=>p.plt===x).length}명</span><span><em class="p">+${v.P}</em> <em class="m">−${v.M}</em></span></button>`}).join('')}</div>`}
+ if(S.cur!=='all'&&pls.length>1){h+=`<div class="pltgrid">${pls.map(x=>{const v=sumOf(all.filter(p=>p.plt===x));return `<button type="button" class="pltcard${x===pl?' on':''}" data-pltpick="${esc(x)}"><b>${esc(x)}</b><span>${all.filter(p=>p.plt===x).length}명</span><span><em class="p">+${v.P}</em> <em class="m">−${v.M}</em></span></button>`}).join('')}</div>`}
  // 소대 간부, 또는 소대를 고른 경우: 우리 소대 요약
  if(myPlt){const v=sumOf(ps),rows=ps.map(p=>({p,x:t[p.id]||{p:0,m:0}}));
   const minus=rows.filter(r=>r.x.m>0).sort((a,b)=>b.x.m-a.x.m).slice(0,6),plus=rows.filter(r=>r.x.p>0).sort((a,b)=>b.x.p-a.x.p).slice(0,3);
@@ -840,10 +867,11 @@ function renderPltDash(all,t,per,pl){
 }
 function tallies(per){const t={};for(const r of S.records){if(!inPeriod(r.date,per))continue;const x=t[r.person_id]||(t[r.person_id]={p:0,m:0});if(r.type==='plus')x.p+=r.pts;else x.m+=r.pts}return t}
 function renderBoard(){
+ if(!xInit){xInit=true;setRange('month')}else xInfo();
  const all=curPeople();pltOptions($('bPlt'),all);
  const per=$('bPeriod').value,so=$('bSort').value,pl=$('bPlt').value,t=tallies(per);
  document.querySelectorAll('#bPer [data-per]').forEach(b=>b.classList.toggle('on',b.dataset.per===per));
- $('bPlt').closest('.field').hidden=!!me&&me.role==='plt_officer';
+ 
  renderPltDash(all,t,per,pl);
  const bq=$('bSearch').value.trim();
  const rows=all.filter(p=>(!pl||p.plt===pl)&&nameMatch(p.name,bq)).map(p=>{const x=t[p.id]||{p:0,m:0};return{p,P:x.p,M:x.m,N:x.p-x.m}});
@@ -862,7 +890,7 @@ function renderBoard(){
 function recLine(r,showWho=true){
  const p=pById(r.person_id);
  return `<div class="item"><span class="tag ${r.type==='plus'?'p':'m'}">${r.type==='plus'?'상점':'벌점'}</span>
- <span class="who"><b>${esc(r.label)}</b><div>${showWho?`<span style="color:var(--ink);font-weight:600">${esc(pName(p))}</span> · `:''}${esc(r.date.slice(5).replace('-','/'))}${r.by_name?' · '+esc(r.by_name):''}${r.reason?' · '+esc(r.reason):''}</div></span>
+ <span class="who"><b>${esc(r.label)}</b><div>${showWho?`<span style="color:var(--ink);font-weight:600">${esc(pName(p))}</span> · `:''}${esc(r.date.slice(5).replace('-','/'))}${r.by_name?' · '+esc(r.by_name):''}${r.created_name&&r.created_name!==r.by_name?' (입력 '+esc(r.created_name)+')':''}${r.reason?' · '+esc(r.reason):''}</div></span>
  <span class="pt ${r.type==='plus'?'p':'m'}">${r.type==='plus'?'+':'−'}${r.pts}</span>
  ${(p&&!p.ext&&canEdit(p.unit_id,p.plt))||(me&&r.created_by===me.user_id&&me.role!=='soldier')?`<span class="racts"><button type="button" class="mini ed" data-redit="${esc(r.id)}" aria-label="이 기록 고치기"><span>수정</span></button><button type="button" class="x" data-del="${esc(r.id)}" aria-label="이 기록 삭제">✕</button></span>`:''}</div>`;
 }
@@ -889,7 +917,8 @@ function reqLine(q,withWho){const p=pById(q.person_id);
  ${q.status==='pending'&&q.approver_name&&!(withWho&&me&&q.approver===me.user_id)?`<div>승인 간부: ${esc(q.approver_name)}</div>`:''}
  ${q.status!=='pending'?`<div>${esc(q.decided_name||'')} ${q.status==='approved'?'승인':'반려'}${q.reject_reason?' · '+esc(q.reject_reason):''}</div>`:''}</span></div>
  ${withWho&&q.status==='pending'?`<div class="acts"><button type="button" class="btn" data-qok="${esc(q.id)}">승인</button><button type="button" class="btn ghost" data-qno="${esc(q.id)}">반려</button></div>`:''}
- ${!withWho&&q.status==='pending'?`<div class="acts"><button type="button" class="btn ghost" data-qcancel="${esc(q.id)}">신청 취소</button></div>`:''}</div>`}
+ ${!withWho&&q.status==='pending'?`<div class="acts"><button type="button" class="btn ghost" data-qmove="${esc(q.id)}">승인 간부 바꾸기</button><button type="button" class="btn ghost" data-qcancel="${esc(q.id)}">신청 취소</button></div>`:''}
+ ${!withWho&&q.status==='rejected'?`<div class="acts"><button type="button" class="btn" data-qagain="${esc(q.id)}">고쳐서 다시 요청</button></div>`:''}</div>`}
 let qInit=false;
 function renderMe(){
  const p=me&&me.person_id?pById(me.person_id):null;
@@ -903,7 +932,7 @@ function renderMe(){
  const its=S.items.filter(i=>i.type==='plus'),v=$('qItem').value;
  const cats=[...new Set(its.map(i=>i.category))];
  $('qItem').innerHTML='<option value="">항목을 고르세요</option>'+cats.map(c=>`<optgroup label="${esc(c)}">${its.filter(i=>i.category===c).map(i=>`<option value="${esc(i.id)}">${esc(i.label)} (+${esc(ptsText(i))})</option>`).join('')}</optgroup>`).join('');
- $('qItem').value=its.some(i=>i.id===v)?v:'';renderAppr();renderDrafts();qSync();
+ $('qItem').value=its.some(i=>i.id===v)?v:'';qItemLabel();renderAppr();renderDrafts();qSync();
  $('myReqs').innerHTML=S.requests.filter(q=>q.person_id===p.id&&q.status!=='draft').map(q=>reqLine(q,false)).join('')||'<div class="empty">아직 신청한 게 없어요.</div>';
 }
 function renderAppr(qi='qApprQ',si='qAppr'){const q=$(qi).value.trim(),cur=$(si).value||pref.get('appr')||'';
@@ -924,6 +953,8 @@ $('draftList').onclick=async e=>{const s=e.target.closest('[data-dsend]'),d=e.ta
  if(s)return sendDrafts([s.dataset.dsend]);
  if(d){if(!await ask('저장한 상점 지우기','이 상점을 지울까요? 지우면 승인 요청을 할 수 없어요.','지우기',{danger:true}))return;try{await run(sb.from('requests').delete().eq('id',d.dataset.ddel));toast('지웠어요');await load()}catch(err){fail(err)}}};
 $('qApprQ').oninput=()=>{renderAppr();qSync()};$('qAppr').onchange=()=>{if($('qAppr').value)pref.set('appr',$('qAppr').value);qSync()};
+function qItemLabel(){const it=S.items.find(i=>i.id===$('qItem').value);$('qItemBtn').innerHTML=it?`<span class="ipk-n">${esc(it.label)}</span><span class="ipk-p">${esc(ptsBadge(it))}</span><span class="ipk-arrow">▾</span>`:'<span class="ipk-n" style="color:var(--mute)">항목을 고르세요</span><span class="ipk-arrow">▾</span>'}
+$('qItemBtn').onclick=async()=>{const id=await pickItem('받은 상점 고르기',S.items.filter(i=>i.type==='plus'),$('qItem').value);if(id==null)return;$('qItem').value=id;qItemLabel();$('qItem').dispatchEvent(new Event('change'))};
 function qSync(){const it=S.items.find(i=>i.id===$('qItem').value);
  if(!it){$('qPts').readOnly=false;$('qHint').textContent='';$('qSend').disabled=true;$('qSave').disabled=true;return}
  if(it.mode==='fixed'){$('qPts').value=it.pts;$('qPts').readOnly=true;$('qHint').textContent=`이 항목은 ${it.pts}점이에요.`}
@@ -942,7 +973,16 @@ $('qSend').onclick=async()=>{const it=S.items.find(i=>i.id===$('qItem').value);i
  const ap=$('qAppr').value,apn=$('qAppr').selectedOptions[0]?$('qAppr').selectedOptions[0].textContent.split(' · ')[0]:'간부';if(!ap){toast('승인받을 간부를 골라 주세요');qSync();return}
  try{await run(sb.from('requests').insert({person_id:me.person_id,item_id:it.id,category:it.category,label:it.label,pts,reason,date,approver:ap}));
   $('qReason').value='';$('qItem').value='';toast(`신청했어요. ${apn}님이 확인하면 결과가 여기 떠요`);await load()}catch(err){fail(err);qSync()}};
-$('myReqs').onclick=async e=>{const b=e.target.closest('[data-qcancel]');if(!b)return;
+$('myReqs').onclick=async e=>{
+ const ag=e.target.closest('[data-qagain]'),mv=e.target.closest('[data-qmove]');
+ if(ag){const q=S.requests.find(x=>x.id===ag.dataset.qagain);if(!q)return;const it=S.items.find(i=>i.id===q.item_id)||S.items.find(i=>i.type==='plus'&&i.label===q.label);
+  if(it){$('qItem').value=it.id;qItemLabel();$('qItem').dispatchEvent(new Event('change'))}$('qPts').value=q.pts;$('qDate').value=q.date;$('qReason').value=q.reason||'';qSync();
+  $('reqForm').scrollIntoView({behavior:'smooth',block:'start'});toast(q.reject_reason?`반려 이유: ${q.reject_reason}. 고친 뒤 다시 요청해 주세요`:'내용을 고친 뒤 승인 간부를 골라 다시 요청해 주세요');return}
+ if(mv){const q=S.requests.find(x=>x.id===mv.dataset.qmove);if(!q)return;
+  const list=(S.approvers||[]).filter(a=>a.user_id!==q.approver);if(!list.length){toast('바꿀 수 있는 다른 간부가 없어요');return}
+  const id=await pickPerson('누구에게 다시 요청할까요?',list);if(!id)return;
+  try{await run(sb.from('requests').update({approver:id}).eq('id',q.id));const a=list.find(x=>x.user_id===id);toast(`${[a.rank,a.display_name].filter(Boolean).join(' ')}님에게 다시 요청했어요`);notifyReq([q.id]);await load()}catch(err){fail(err)}return}
+ const b=e.target.closest('[data-qcancel]');if(!b)return;
  if(!await ask('신청 취소','이 신청을 취소할까요?','신청 취소',{danger:true}))return;
  try{await run(sb.from('requests').delete().eq('id',b.dataset.qcancel));toast('신청을 취소했어요');await load()}catch(err){fail(err)}};
 
@@ -1007,7 +1047,6 @@ $('fbSend').onclick=async()=>{const body=$('fbText').value.trim();if(!body)retur
  try{await run(sb.from('feedback').insert({body,name:meName(),role:ROLE[me.role]||'',screen:TN[lastTab]||''}));$('fbText').value='';toast('보냈어요. 고마워요');await loadFb()}catch(err){fail(err);$('fbSend').disabled=false}};
 let xInit=false,xItemsInit=false;
 function renderSet(){
- if(!xInit){xInit=true;setRange('month')}else xInfo();
  $('adminBox').hidden=!isAdmin();$('unitBox').hidden=!isAdmin();$('addItem').hidden=!isAdmin();
  $('itemsBox').querySelector('summary').textContent=`항목표 ${isAdmin()?'보기 · 고치기':'보기'} (${S.items.length}개)`;if(!xItemsInit){xItemsInit=true;if(matchMedia('(min-width:900px)').matches)$('itemsBox').open=true}
  $('itemNote').textContent=isAdmin()?'항목을 고치거나 지워도 이미 준 상벌점 기록은 그대로 남아요.':'항목은 관리자만 고칠 수 있어요.';
@@ -1015,18 +1054,16 @@ function renderSet(){
   const st=m=>m.blocked?'blocked':m.approved?'active':'pending';
   const uSel=m=>`<select class="mini" data-munit="${esc(m.user_id)}" aria-label="소속 중대"><option value="">소속 중대 없음</option>${S.units.map(u=>`<option value="${esc(u.id)}"${u.id===m.unit_id?' selected':''}>${esc(u.name)}</option>`).join('')}</select>`;
   const isSolK=m=>m.kind==='soldier'||(!m.kind&&SOLDIER_RANKS.includes(m.rank));
-  const eff=m=>!m.approved&&!m.blocked&&m.role==='viewer'?(isSolK(m)?'soldier':'officer'):m.role;
-  const rSel=m=>{const cur=eff(m),ok=k=>k===cur||(isSolK(m)?k==='soldier':k!=='soldier'&&k!=='plt_officer'&&k!=='viewer');return `<select class="mini" data-mrole="${esc(m.user_id)}" aria-label="권한">${Object.entries(ROLE).filter(([k])=>ok(k)).map(([k,v])=>`<option value="${k}"${k===cur?' selected':''}>${v}</option>`).join('')}</select>`};
+  const eff=m=>m.role==='admin'||m.role==='officer'||m.role==='soldier'?m.role:(isSolK(m)?'soldier':'officer');
+  const rSel=m=>{const cur=eff(m),ok=k=>k===cur||(isSolK(m)?k==='soldier':k!=='soldier');return `<select class="mini" data-mrole="${esc(m.user_id)}" aria-label="권한">${Object.entries(ROLE).filter(([k])=>ok(k)).map(([k,v])=>`<option value="${k}"${k===cur?' selected':''}>${v}</option>`).join('')}</select>`};
   const pSel=m=>{if(eff(m)!=='soldier')return '';const taken=takenSet(m.user_id);
    const cand=S.people.filter(x=>x.active!==false&&x.name===m.display_name&&!taken.has(x.id)&&(!m.unit_id||x.unit_id===m.unit_id));
    const guess=m.person_id||(cand.length===1?cand[0].id:'');const gp=guess&&pById(guess);
    return `<button type="button" class="mini pick${gp?' on':''}" data-mperson="${esc(m.user_id)}" value="${esc(guess)}">${gp?`🔍 ${esc(unitName(gp.unit_id))} ${esc(gp.plt||'')} ${esc(gp.rank)} ${esc(gp.name)}`:'🔍 명단에서 찾아 연결'}</button>`};
-  const lSel=m=>{if(eff(m)!=='plt_officer')return '';const ls=plts(S.people.filter(x=>x.unit_id===m.unit_id));if(m.plt&&!ls.includes(m.plt))ls.push(m.plt);
-   return `<select class="mini" data-mplt="${esc(m.user_id)}" aria-label="소속 소대"><option value="">소대 고르기</option>${ls.map(x=>`<option${x===m.plt?' selected':''}>${esc(x)}</option>`).join('')}</select>`};
   const who=m=>`<span class="who"><span class="kb ${isSolK(m)?'s':'o'}">${isSolK(m)?'병사':'간부'}</span><b>${m.rank?esc(m.rank)+' ':''}${esc(m.display_name||'(이름 없음)')}</b><div>${esc(m.email)}</div></span>`;
   const row=m=>{const me1=m.user_id===me.user_id,k=st(m);
-   if(k==='pending')return `<div class="item">${who(m)}${rSel(m)}${uSel(m)}${lSel(m)}${pSel(m)}<button type="button" class="btn" data-mact="approve" data-uid="${esc(m.user_id)}">승인</button><button type="button" class="btn ghost" data-mact="reject" data-uid="${esc(m.user_id)}">거절</button></div>`;
-   if(k==='active')return `<div class="item">${who(m)}${me1?`<span class="mini">${ROLE[m.role]} · 나</span>`:rSel(m)}${uSel(m)}${lSel(m)}${pSel(m)}${me1?'':`<button type="button" class="btn ghost" data-mact="kick" data-uid="${esc(m.user_id)}">내보내기</button>`}</div>`;
+   if(k==='pending')return `<div class="item">${who(m)}${rSel(m)}${uSel(m)}${pSel(m)}<button type="button" class="btn" data-mact="approve" data-uid="${esc(m.user_id)}">승인</button><button type="button" class="btn ghost" data-mact="reject" data-uid="${esc(m.user_id)}">거절</button></div>`;
+   if(k==='active')return `<div class="item">${who(m)}${me1?`<span class="mini">${ROLE[m.role]} · 나</span>`:rSel(m)}${uSel(m)}${pSel(m)}${me1?'':`<button type="button" class="btn ghost" data-mact="kick" data-uid="${esc(m.user_id)}">내보내기</button>`}</div>`;
    return `<div class="item">${who(m)}<button type="button" class="btn ghost" data-mact="unblock" data-uid="${esc(m.user_id)}">차단 해제</button><button type="button" class="btn danger" data-mact="remove" data-uid="${esc(m.user_id)}">계정 지우기</button></div>`};
   const grp=(k,t,empty)=>{const ms=S.members.filter(m=>st(m)===k&&!(k==='pending'&&isSolSignup(m)));return `<p class="cat">${t} · ${ms.length}명</p><div class="list">${ms.map(row).join('')||`<p class="mute">${empty}</p>`}</div>`};
   const nb=S.members.filter(m=>st(m)==='blocked').length;
@@ -1045,7 +1082,7 @@ var lastTab='';
 function showTab(t,fromHash){if(t==='set'&&tab!=='set')lastTab=tab;setTimeout(qbarSync,0);if(!fromHash&&location.hash!=='#'+t){try{location.hash=t}catch(e){}}tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));for(const s of ['me','req','add','board','people','log','set'])$('tab-'+s).hidden=s!==t;render();scrollTo(0,0)}
 {const dg=$('dlg'),sm=dg.showModal.bind(dg);dg.showModal=()=>{sm();if(location.hash!=='#dlg'){try{location.hash='dlg'}catch(e){}}};
  dg.addEventListener('close',()=>{if(location.hash==='#dlg'){try{history.replaceState(null,'','#'+tab)}catch(e){}}})}
-addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t==='dlg')return;if($('dlg').open){$('dlg').close();return}if(['me','req','add','board','people','log','set'].includes(t)&&t!==tab&&!$('app').hidden){if(t==='add'&&!canEditCur())return;if(isSoldier()&&t!=='me'&&t!=='set')return;if(t==='req'&&!isDuty())return;showTab(t,true)}});
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t==='dlg')return;if($('dlg').open){$('dlg').close();return}if(['me','req','add','board','people','log','set'].includes(t)&&t!==tab&&!$('app').hidden){if(t==='add'&&!canEditCur())return;if(isSoldier()&&t!=='me'&&t!=='set')return;if(t==='req'&&!canApprove())return;showTab(t,true)}});
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)};
 $('utabs').onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;S.cur=b.dataset.u;pref.set('cur',S.cur);sel.clear();render()};
 
@@ -1135,11 +1172,10 @@ $('lSearch').oninput=renderLog;['lType','lPeriod','lCat'].forEach(i=>$(i).onchan
 
 // ---------- 설정 ----------
 $('memberList').addEventListener('change',async e=>{const d=e.target.dataset,v=e.target.value;
- const uid=d.munit||d.mrole||d.mplt||d.mperson;if(!uid)return;
+ const uid=d.munit||d.mrole||d.mperson;if(!uid)return;
  try{
-  if(d.mrole){await run(sb.from('members').update(v==='soldier'?{role:v,is_duty:false}:{role:v}).eq('user_id',uid));toast(`권한을 ${jo(ROLE[v],'으로','로')} 바꿨어요`)}
+  if(d.mrole){await run(sb.from('members').update({role:v}).eq('user_id',uid));toast(`권한을 ${jo(ROLE[v],'으로','로')} 바꿨어요`)}
   else if(d.munit){await run(sb.from('members').update({unit_id:v||null,person_id:null,plt:''}).eq('user_id',uid));if(me.user_id===uid)me.unit_id=v||null;toast('소속 중대를 바꿨어요')}
-  else if(d.mplt){await run(sb.from('members').update({plt:v}).eq('user_id',uid));toast(v?`소속 소대를 ${v}로 정했어요`:'소속 소대를 비웠어요')}
   else if(d.mperson){await run(sb.from('members').update({person_id:v||null}).eq('user_id',uid));toast(v?'명단과 연결했어요':'명단 연결을 풀었어요')}
 
   await load()}catch(err){fail(err);await load()}});
@@ -1149,10 +1185,9 @@ function ask(title,text,ok,o={}){return new Promise(res=>{const d=$('cfm');$('cT
 $('memberList').addEventListener('click',async e=>{const pkb=e.target.closest('button[data-mperson]');if(pkb){openPicker(pkb.dataset.mperson);return}const b=e.target.closest('[data-mact]');if(!b)return;const uid=b.dataset.uid,act=b.dataset.mact,m=S.members.find(x=>x.user_id===uid);if(!m)return;const nm=(m.rank?m.rank+' ':'')+(m.display_name||m.email);
  try{
   if(act==='approve'){const row=b.closest('.item'),g=a=>{const x=row.querySelector(`[${a}]`);return x?x.value:undefined};
-   const upd={approved:true,blocked:false},role=g('data-mrole'),unit=g('data-munit'),pid=g('data-mperson'),plt=g('data-mplt');
-   if(role)upd.role=role;if(unit!==undefined)upd.unit_id=unit||null;if(pid!==undefined)upd.person_id=pid||null;if(plt!==undefined)upd.plt=plt;
+   const upd={approved:true,blocked:false},role=g('data-mrole'),unit=g('data-munit'),pid=g('data-mperson');
+   if(role)upd.role=role;if(unit!==undefined)upd.unit_id=unit||null;if(pid!==undefined)upd.person_id=pid||null;
    if(upd.role==='soldier'&&!upd.person_id){toast('병사는 중대를 고르고 명단에서 누구인지 연결한 뒤 승인해 주세요');return}
-   if(upd.role==='plt_officer'&&!upd.plt){toast('소대 간부는 소속 소대를 고른 뒤 승인해 주세요');return}
    await run(sb.from('members').update(upd).eq('user_id',uid));toast(`${jo(nm,'을','를')} ${ROLE[upd.role||m.role]} 권한으로 승인했어요`)}
   else if(act==='reject'){if(!await ask('가입 요청 거절',`${nm}의 가입 요청을 거절할까요? 이 계정은 막은 계정으로 옮겨지고, 다시 가입해도 목록에 뜨지 않아요.`,'거절하기',{danger:true}))return;await run(sb.from('members').update({approved:false,blocked:true}).eq('user_id',uid));toast(`${nm}의 가입 요청을 거절했어요`)}
   else if(act==='kick'){if(!await ask('내보내기',`${jo(nm,'을','를')} 내보낼까요? 바로 기록을 볼 수 없게 돼요. 이 사람이 준 상벌점 기록은 그대로 남아요.`,'내보내기',{danger:true}))return;await run(sb.from('members').update({approved:false,blocked:true}).eq('user_id',uid));toast(`${jo(nm,'을','를')} 내보냈어요`)}
@@ -1221,28 +1256,6 @@ $('addBulk').onclick=async()=>{const unit_id=S.cur;if(!unit_id||unit_id==='all')
   if(w.length>1&&/소대|본부|분대|반$/.test(w[0]))plt=w.shift();if(w.length>1&&RANKS.includes(w[0]))rank=w.shift();const name=w.join(' ');if(name)rows.push({unit_id,plt,rank,name,joined})}
  if(!rows.length)return;try{const ins=await run(sb.from('people').insert(rows).select('id'));const ids=ins.map(x=>x.id);$('bulk').value='';await load();toast(`${rows.length}명을 ${unitName(unit_id)}에 추가했어요`,()=>run(sb.from('people').delete().in('id',ids)).catch(fail))}catch(e){fail(e)}};
 
-// 신병 추가 창
-function openNew(){
- if(!S.units.length){toast('설정에서 중대를 먼저 만들어 주세요.');showTab('set');return}
- if(!canEditCur()){toast('이 중대에 인원을 추가할 권한이 없어요.');return}
- dlgPid=null;const u=S.cur!=='all'?S.cur:(me&&me.unit_id)||S.units[0].id;const nus=isAdmin()?S.units:S.units.filter(x=>x.id===u);
- $('dTitle').textContent='신병 추가';
- $('dBody').innerHTML=`<form id="nf" autocomplete="off">
-  <div class="row"><div class="field"><label for="nUnit">중대</label><select id="nUnit">${nus.map(x=>`<option value="${esc(x.id)}"${x.id===u?' selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
-  <div class="field"><label for="nPlt">소대</label><input id="nPlt" list="pltList" value="${esc(me.role==='plt_officer'?me.plt:pref.get('plt'))}"${me.role==='plt_officer'?' readonly':''} placeholder="예: 1소대"><datalist id="pltList">${plts(S.people).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div></div>
-  <div class="row" style="margin-top:10px"><div class="field"><label for="nRank">계급</label><select id="nRank">${RANKS.map(r=>`<option${r==='이병'?' selected':''}>${r}</option>`).join('')}</select></div>
-  <div class="field"><label for="nJoined">전입일</label><input id="nJoined" type="date" value="${today()}"></div></div>
-  <div class="field" style="margin-top:10px"><label for="nName">이름</label><input id="nName" placeholder="이름을 쓰고 Enter"></div>
-  <button class="btn wide" type="submit" style="margin-top:12px">추가하고 다음 사람 넣기</button>
-  <p class="mute">이름을 쓰고 <kbd>Enter</kbd>를 누르면 바로 추가되고, 다음 사람을 이어서 넣을 수 있어요.</p>
-  <div class="added" id="nAdded"></div></form>`;
- const added=[];
- $('nf').onsubmit=async ev=>{ev.preventDefault();const name=$('nName').value.trim();if(!name){$('nName').focus();return}
-  const row={unit_id:$('nUnit').value,plt:$('nPlt').value.trim(),rank:$('nRank').value,name,joined:$('nJoined').value||null};
-  try{await run(sb.from('people').insert(row));pref.set('plt',row.plt);added.push(`${row.rank} ${name}`);$('nAdded').textContent='방금 추가: '+added.join(', ');$('nName').value='';$('nName').focus();load()}catch(e){fail(e)}};
- $('dlg').showModal();setTimeout(()=>$('nName').focus(),30);
-}
-$('newBtn').onclick=openNew;$('newBtn2').onclick=openNew;
 function openItem(id){
  const it=id?S.items.find(x=>x.id===id):{category:'',type:'plus',label:'',pts:1,mode:'fixed'};if(!it)return;dlgPid=null;
  $('dTitle').textContent=id?'상벌점 항목 고치기':'상벌점 항목 추가';
@@ -1290,8 +1303,9 @@ async function copyText(text){
  return false}
 
 const IN_APP=/SangbeolApp/.test(navigator.userAgent);
-if(IN_APP){$('printBtn').hidden=true;$('dlCsv').textContent='엑셀용 표 복사'}
-$('dlCsv').onclick=()=>{setRange($('bPeriod').value);if(IN_APP){$('copyCsv').click();return}try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csvText()],{type:'text/csv;charset=utf-8'}));a.download=`상벌점_${S.cur==='all'?'전체':unitName(S.cur)}_${today()}.csv`;document.body.appendChild(a);a.click();a.remove();toast('엑셀 파일을 받았어요. 엑셀에서 바로 열 수 있어요.')}catch(e){toast('이 화면에서는 내려받기가 막혀 있어요. 설정의 엑셀용 표 복사를 써 주세요.')}};
+if(IN_APP){$('printBtn').hidden=true;$('dlCsv').hidden=true}
+$('toExp').onclick=()=>{const d=$('expBox');d.open=true;if(!xInit){xInit=true;setRange($('bPeriod').value)}d.scrollIntoView({behavior:'smooth',block:'start'})};
+$('dlCsv').onclick=()=>{if(IN_APP){$('copyCsv').click();return}try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csvText()],{type:'text/csv;charset=utf-8'}));a.download=`상벌점_${S.cur==='all'?'전체':unitName(S.cur)}_${today()}.csv`;document.body.appendChild(a);a.click();a.remove();toast('엑셀 파일을 받았어요. 엑셀에서 바로 열 수 있어요.')}catch(e){toast('이 화면에서는 내려받기가 막혀 있어요. 설정의 엑셀용 표 복사를 써 주세요.')}};
 $('printBtn').onclick=()=>{try{window.print()}catch(e){toast('이 화면에서는 인쇄가 막혀 있어요.')}};
 document.addEventListener('click',e=>{const id=e.target.closest('[data-redit]')?.dataset.redit;if(id)openRec(id)});
 function openRec(id){const r=S.records.find(x=>x.id===id);if(!r)return;const p=pById(r.person_id);const keep=dlgPid;
