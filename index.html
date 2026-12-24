@@ -150,7 +150,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
 @media print{header .utabs,#newBtn,nav,.noprint,.toast,#roNote,.tbar,#bulkBox,.row:has(#bPeriod){display:none!important}body{background:#fff;color:#000;padding:0}header{background:#fff;color:#000;padding:0 0 8px}#board{display:block}.item{break-inside:avoid;border-color:#999}}
 @media(min-width:900px){
  body{padding-bottom:0}
- #app{display:flex;flex-direction:column}#app>nav{order:-1}
+ #app{display:flex;flex-direction:column}#app>nav{order:-1}#app>main,#app>#skel{width:100%;box-sizing:border-box}
  nav{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);justify-content:flex-start;gap:4px;padding:0 max(16px,calc((100% - 1240px)/2))}
  nav button{flex:0 0 auto;flex-direction:row;min-height:52px;padding:0 18px;font-size:16px;gap:8px;border-bottom:3px solid transparent}
  nav button svg{width:20px;height:20px}
@@ -158,7 +158,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
  .toast{bottom:24px}
  #tab-add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}
  #tab-add .col h2:first-child{margin-top:4px}
- .sticky{position:static;background:none}
+ #tab-add .sticky{position:sticky;bottom:0;background:var(--bg);padding:12px 0 14px;z-index:3;border-top:1px solid var(--line);margin-top:8px}
  #board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .badge{position:static;margin-left:2px}
 }
@@ -299,6 +299,23 @@ details.pgrp>summary b::before{content:'▸ ';color:var(--mute)}details.pgrp[ope
  #ptbl td:nth-child(3) .linkish{padding:6px 0;min-height:36px}
 }
 details.itemsbox>summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+
+/* 4차: PC 넓은 화면 */
+@media(min-width:1100px){
+ #tab-board:not([hidden]){display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);column-gap:24px;align-items:start}
+ #tab-board>#bPer{grid-column:1;grid-row:1}#tab-board>#pltDash{grid-column:1;grid-row:2}#tab-board>#bFilt{grid-column:1;grid-row:3}#tab-board>#uSum{grid-column:1;grid-row:4}
+ #tab-board>.row{grid-column:2;grid-row:1;margin-top:0!important}#tab-board>#board{grid-column:2;grid-row:2/span 6}
+ #tab-board>#bFilt .row{flex-direction:column;align-items:stretch}#tab-board>#bFilt .field{flex-basis:auto}
+ #tab-board>.row h2{margin-top:0!important}
+ #tab-log:not([hidden]) #log{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+ #tab-log #log .dayh{grid-column:1/-1}
+ #tab-log #log>p{grid-column:1/-1}
+}
+@media(min-width:900px){
+ header{padding:12px 16px 14px}
+ .sum{margin-top:10px}.sum b{font-size:24px}.sum div{padding:8px 12px;display:flex;align-items:baseline;gap:8px}.sum span{font-size:13px}
+ .utabs{margin-top:10px}
+}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -450,7 +467,7 @@ details.itemsbox>summary{min-height:44px;display:flex;align-items:center;font-we
 
  <section id="tab-log" hidden>
   <div class="row">
-   <div class="field" style="flex:2 1 200px"><label for="lSearch">검색</label><input id="lSearch" type="search" placeholder="이름·초성·항목·사유·부여자" autocomplete="off"></div>
+   <div class="field" style="flex:2 1 200px"><label for="lSearch">검색</label><input id="lSearch" type="search" placeholder="이름·항목·사유 검색" autocomplete="off"></div>
    <div class="field" style="flex:1 1 120px"><label for="lPeriod">기간</label><select id="lPeriod"><option value="7">최근 7일</option><option value="month" selected>이번 달</option><option value="last">지난달</option><option value="all">전체</option></select></div>
    <div class="field" style="flex:1 1 110px"><label for="lType">구분</label><select id="lType"><option value="">상점·벌점</option><option value="plus">상점만</option><option value="minus">벌점만</option></select></div>
    <div class="field" style="flex:1 1 120px"><label for="lCat">분야</label><select id="lCat"></select></div>
