@@ -734,7 +734,7 @@ function renderHeader(){
  const vu=isAdmin()?S.units:S.units.filter(u=>u.id===S.cur);
  const cnt=id=>S.people.filter(p=>p.active!==false&&(id==='all'||p.unit_id===id)).length;
  $('utabs').innerHTML=vu.map(u=>`<button type="button" role="tab" aria-selected="${u.id===S.cur}" class="${u.id===S.cur?'on':''}" data-u="${esc(u.id)}">${esc(u.name)}<small>${cnt(u.id)}명</small></button>`).join('')+(isAdmin()&&S.units.length>1?`<button type="button" role="tab" aria-selected="${S.cur==='all'}" class="${S.cur==='all'?'on':''}" data-u="all">전체<small>${cnt('all')}명</small></button>`:'')+(vu.length?'':`<span style="color:#d9dcc8">${isAdmin()?'설정에서 중대를 먼저 만들어 주세요.':'관리자가 소속 중대를 정해 주면 이 중대 기록이 보여요.'}</span>`);
- const ed=canEditCur();$('newBtn').hidden=!ed;$('newBtn2').hidden=!ed;$('bulkBox').hidden=!ed;
+ const ed=canEditCur();$('newBtn').hidden=!ed;$('newBtn2').hidden=!ed;$('bulkBox').hidden=!ed||me.role==='plt_officer';
  document.querySelector('nav [data-tab=add]').hidden=!ed;if(!ed&&tab==='add'){tab='board';showTab('board');return}
  $('roNote').hidden=ed;$('roNote').textContent=!me?'':isDuty()&&!canEditCur()&&me.role!=='admin'?'당직사령이에요. 신청함 탭에서 용사들의 상점 신청을 승인하거나 반려해요. 기록은 모든 중대를 볼 수 있어요.':me.role==='plt_officer'&&!me.plt?'관리자가 소속 소대를 정해 주면 기록할 수 있어요.':me.role==='plt_officer'?`${me.plt} 인원만 기록하고 고칠 수 있어요.`:me.role==='viewer'?`${ROLE.viewer} 권한이라 기록을 보기만 할 수 있어요. 상벌점을 주거나 인원을 바꾸려면 관리자에게 권한을 요청해 주세요.`:!me.unit_id?'관리자가 소속 중대를 정해 주면 상벌점을 주고 인원을 관리할 수 있어요.':S.cur==='all'?'전체 보기에서는 기록할 수 없어요. 위에서 중대를 골라 주세요.':'';
  const ps=curPeople(),ids=new Set(ps.map(p=>p.id)),m=ym();let P=0,M=0;
