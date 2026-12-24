@@ -351,6 +351,7 @@ nav button.on svg{color:var(--btn)}
 dialog{border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .dh{background:linear-gradient(160deg,#4a5730,#3f4a24)}
 details.bfilt>summary{list-style:none}details.bfilt>summary::-webkit-details-marker{display:none}details.bfilt>summary::before{content:'▸';margin-right:6px}details.bfilt[open]>summary::before{content:'▾'}
+#sumBox{display:none!important}
 /* 로그인 첫 화면 */
 body.on-auth header{display:none}
 #auth{padding-top:28px}
@@ -794,6 +795,7 @@ function renderPltDash(all,t,per,pl){
  let h='';
  // 중대 간부·관리자: 소대별 한눈에 (누르면 그 소대만)
  const pls=plts(all);
+ if(!myPlt){const v=sumOf(all);h+=`<div class="card dash"><div class="dash-h"><b>${S.cur==='all'?'전체 중대':esc(unitName(S.cur))} 한눈에 보기</b><span class="mute">${PER}</span></div><div class="dash-n"><div><b>${all.length}</b><span>인원</span></div><div class="p"><b>${v.P}</b><span>상점</span></div><div class="m"><b>${v.M}</b><span>벌점</span></div></div></div>`}
  if(!isPlt&&S.cur!=='all'&&pls.length>1){h+=`<div class="pltgrid">${pls.map(x=>{const v=sumOf(all.filter(p=>p.plt===x));return `<button type="button" class="pltcard${x===pl?' on':''}" data-pltpick="${esc(x)}"><b>${esc(x)}</b><span>${all.filter(p=>p.plt===x).length}명</span><span><em class="p">+${v.P}</em> <em class="m">−${v.M}</em></span></button>`}).join('')}</div>`}
  // 소대 간부, 또는 소대를 고른 경우: 우리 소대 요약
  if(myPlt){const v=sumOf(ps),rows=ps.map(p=>({p,x:t[p.id]||{p:0,m:0}}));
