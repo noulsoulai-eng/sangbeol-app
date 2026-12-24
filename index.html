@@ -354,6 +354,7 @@ details.bfilt>summary{list-style:none}details.bfilt>summary::-webkit-details-mar
 #sumBox{display:none!important}
 .rolehelp{margin:0 0 4px;padding-left:18px;line-height:1.6}.rolehelp li{margin:2px 0}
 #newBtn,#newBtn2{display:none!important}.joinbox{border-left:4px solid var(--accent,#5b6b2f)}.jrow{flex-wrap:wrap;gap:8px}.jrow select{min-height:40px}
+.draftbox{border-left:4px solid var(--plus)}#draftList .item{display:flex;flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap}#draftList .who{flex:1 1 160px}.dacts{display:flex;gap:6px}
 /* 로그인 첫 화면 */
 body.on-auth header{display:none}
 #auth{padding-top:28px}
@@ -457,6 +458,13 @@ body.on-auth header{display:none}
 
  <section id="tab-me" hidden>
   <div id="meBody"></div>
+  <div class="card draftbox" id="draftBox" hidden>
+   <h3 style="margin:0 0 4px">아직 승인 요청 안 한 상점 · <span id="draftN">0</span>건</h3>
+   <p class="mute" style="margin:0 0 8px">받아 두고 저장만 한 상점이에요. 승인받을 간부를 골라 요청해야 내 점수에 들어가요.</p>
+   <div class="field"><label for="dApprQ">승인받을 간부</label><input id="dApprQ" type="search" placeholder="이름이나 계급으로 찾기" autocomplete="off"><select id="dAppr" aria-label="승인받을 간부" style="margin-top:6px"></select></div>
+   <div class="list" id="draftList" style="margin-top:8px"></div>
+   <button class="btn wide" id="dAll" type="button" style="margin-top:8px">모두 이 간부에게 요청</button>
+  </div>
   <h2>상점 신청</h2>
   <div class="card" id="reqForm">
    <p class="mute" style="margin-top:0">상점 받을 일을 했으면 승인받을 간부를 골라 신청해요. 그 간부가 승인하면 내 점수에 들어가요.</p>
@@ -467,7 +475,8 @@ body.on-auth header{display:none}
    <div class="field" style="margin-top:10px"><label for="qReason">무엇을 했는지</label><textarea id="qReason" rows="2" placeholder="예: 12월 22일 일요일 종교행사 참석"></textarea></div>
    <div class="field" style="margin-top:10px"><label for="qApprQ">승인받을 간부</label><input id="qApprQ" type="search" placeholder="이름이나 계급으로 찾기" autocomplete="off"><select id="qAppr" aria-label="승인받을 간부" style="margin-top:6px"></select></div>
    <p class="mute" id="qHint"></p>
-   <button class="btn wide" id="qSend" type="button">신청하기</button>
+   <button class="btn wide" id="qSend" type="button">승인 요청 보내기</button>
+   <button class="btn ghost wide" id="qSave" type="button" style="margin-top:8px">간부는 나중에 고르고 저장만 해 두기</button>
   </div>
   <h2>내 신청</h2>
   <div class="list" id="myReqs"></div>
@@ -589,7 +598,7 @@ body.on-auth header{display:none}
 </main>
 
 <nav>
- <button type="button" data-tab="me" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>내 점수</button>
+ <button type="button" data-tab="me" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>내 점수<span class="badge" id="meBadge" hidden></span></button>
  <button type="button" data-tab="req" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>신청함<span class="badge" id="reqBadge" hidden></span></button>
  <button type="button" data-tab="add" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>기록</button>
  <button type="button" data-tab="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>현황</button>
@@ -739,7 +748,7 @@ const ptsText=i=>i.mode==='upto'?i.pts+'점 이내':i.mode==='per'?'장당 '+i.p
 function renderHeader(){
  const sol=isSoldier();
  document.querySelectorAll('nav [data-tab]').forEach(b=>{const t=b.dataset.tab;if(t==='add')return;b.hidden=sol?!(t==='me'||t==='set'):t==='me'?true:t==='req'?!isDuty():false});
- const pend=(S.requests||[]).filter(r=>r.status==='pending'&&me&&(r.approver===me.user_id||(isAdmin()&&!r.approver))).length;const pm=isAdmin()?(S.members||[]).filter(m=>!m.approved&&!m.blocked&&!isSolSignup(m)).length:0;const pj=(S.joins||[]).length;$('pplBadge').hidden=!pj;$('pplBadge').textContent=pj;$('setBadge').hidden=!pm;$('setBadge').textContent=pm;$('reqBadge').hidden=!(isDuty()&&pend);$('reqBadge').textContent=pend;
+ const pend=(S.requests||[]).filter(r=>r.status==='pending'&&me&&(r.approver===me.user_id||(isAdmin()&&!r.approver))).length;const pm=isAdmin()?(S.members||[]).filter(m=>!m.approved&&!m.blocked&&!isSolSignup(m)).length:0;const pj=(S.joins||[]).length;const nd=myDrafts().length;$('meBadge').hidden=!nd;$('meBadge').textContent=nd;$('pplBadge').hidden=!pj;$('pplBadge').textContent=pj;$('setBadge').hidden=!pm;$('setBadge').textContent=pm;$('reqBadge').hidden=!(isDuty()&&pend);$('reqBadge').textContent=pend;
  const sl=$('sN').nextElementSibling;
  $('sumBox').hidden=sol;
  if(sol){$('utabs').hidden=true;$('newBtn').hidden=true;$('roNote').hidden=true;document.querySelector('nav [data-tab=add]').hidden=true;
@@ -872,7 +881,7 @@ function renderLog(){
 }
 // ---------- 병사: 내 점수 · 상점 신청 ----------
 const meName=()=>me?((me.rank?me.rank+' ':'')+(me.display_name||'')).trim():'';
-const STL={pending:'기다리는 중',approved:'승인',rejected:'반려'};
+const STL={draft:'요청 전',pending:'기다리는 중',approved:'승인',rejected:'반려'};
 function reqLine(q,withWho){const p=pById(q.person_id);
  return `<div class="item rq"><div style="display:flex;gap:8px;align-items:flex-start"><span class="st ${q.status}">${STL[q.status]}</span>
  <span class="who"><b>${withWho&&p?esc(pName(p))+' · ':''}${esc(q.label)} <span style="color:var(--plus)">+${q.pts}</span></b>
@@ -894,21 +903,38 @@ function renderMe(){
  const its=S.items.filter(i=>i.type==='plus'),v=$('qItem').value;
  const cats=[...new Set(its.map(i=>i.category))];
  $('qItem').innerHTML='<option value="">항목을 고르세요</option>'+cats.map(c=>`<optgroup label="${esc(c)}">${its.filter(i=>i.category===c).map(i=>`<option value="${esc(i.id)}">${esc(i.label)} (+${esc(ptsText(i))})</option>`).join('')}</optgroup>`).join('');
- $('qItem').value=its.some(i=>i.id===v)?v:'';renderAppr();qSync();
- $('myReqs').innerHTML=S.requests.filter(q=>q.person_id===p.id).map(q=>reqLine(q,false)).join('')||'<div class="empty">아직 신청한 게 없어요.</div>';
+ $('qItem').value=its.some(i=>i.id===v)?v:'';renderAppr();renderDrafts();qSync();
+ $('myReqs').innerHTML=S.requests.filter(q=>q.person_id===p.id&&q.status!=='draft').map(q=>reqLine(q,false)).join('')||'<div class="empty">아직 신청한 게 없어요.</div>';
 }
-function renderAppr(){const q=$('qApprQ').value.trim(),cur=$('qAppr').value||pref.get('appr')||'';
+function renderAppr(qi='qApprQ',si='qAppr'){const q=$(qi).value.trim(),cur=$(si).value||pref.get('appr')||'';
  const ls=(S.approvers||[]).filter(a=>!q||nameMatch(a.display_name||'',q)||(a.rank||'').includes(q)||(a.unit_name||'').includes(q));
- $('qAppr').innerHTML=(ls.length?'<option value="">간부를 고르세요</option>':'<option value="">찾는 간부가 없어요</option>')+ls.map(a=>`<option value="${esc(a.user_id)}">${esc([a.rank,a.display_name].filter(Boolean).join(' '))}${a.unit_name?' · '+esc(a.unit_name):''}</option>`).join('');
- $('qAppr').value=ls.some(a=>a.user_id===cur)?cur:(ls.length===1&&q?ls[0].user_id:'')}
+ $(si).innerHTML=(ls.length?'<option value="">간부를 고르세요</option>':'<option value="">찾는 간부가 없어요</option>')+ls.map(a=>`<option value="${esc(a.user_id)}">${esc([a.rank,a.display_name].filter(Boolean).join(' '))}${a.unit_name?' · '+esc(a.unit_name):''}</option>`).join('');
+ $(si).value=ls.some(a=>a.user_id===cur)?cur:(ls.length===1&&q?ls[0].user_id:'')}
+$('dApprQ').oninput=()=>{renderAppr('dApprQ','dAppr');dSync()};$('dAppr').onchange=()=>{if($('dAppr').value)pref.set('appr',$('dAppr').value);dSync()};
+function myDrafts(){return me&&me.person_id?(S.requests||[]).filter(q=>q.status==='draft'&&q.person_id===me.person_id).sort((a,b)=>a.created_at<b.created_at?-1:1):[]}
+function dSync(){const ok=!!$('dAppr').value;$('dAll').disabled=!ok;document.querySelectorAll('#draftList [data-dsend]').forEach(b=>b.disabled=!ok);
+ const n=myDrafts().length;$('dAll').textContent=n>1?`${n}건 모두 이 간부에게 요청`:'이 간부에게 요청'}
+function renderDrafts(){const ds=myDrafts();$('draftBox').hidden=!ds.length;$('draftN').textContent=ds.length;
+ $('draftList').innerHTML=ds.map(q=>`<div class="item rq"><span class="who"><b>${esc(q.label)} <span style="color:var(--plus)">+${q.pts}</span></b><div>${esc(q.date)}${q.reason?' · '+esc(q.reason):''}</div></span><span class="dacts">${ds.length>1?`<button type="button" class="mini" data-dsend="${esc(q.id)}">이것만 요청</button>`:''}<button type="button" class="mini" data-ddel="${esc(q.id)}">지우기</button></span></div>`).join('');
+ if(ds.length){renderAppr('dApprQ','dAppr');dSync()}}
+async function sendDrafts(ids){const ap=$('dAppr').value;if(!ap){toast('승인받을 간부를 골라 주세요');return}const apn=$('dAppr').selectedOptions[0].textContent.split(' · ')[0];
+ $('dAll').disabled=true;try{await run(sb.from('requests').update({status:'pending',approver:ap}).in('id',ids));toast(`${ids.length}건을 ${apn}님에게 승인 요청했어요`);await load()}catch(err){fail(err);dSync()}}
+$('dAll').onclick=()=>sendDrafts(myDrafts().map(q=>q.id));
+$('draftList').onclick=async e=>{const s=e.target.closest('[data-dsend]'),d=e.target.closest('[data-ddel]');
+ if(s)return sendDrafts([s.dataset.dsend]);
+ if(d){if(!await ask('저장한 상점 지우기','이 상점을 지울까요? 지우면 승인 요청을 할 수 없어요.','지우기',{danger:true}))return;try{await run(sb.from('requests').delete().eq('id',d.dataset.ddel));toast('지웠어요');await load()}catch(err){fail(err)}}};
 $('qApprQ').oninput=()=>{renderAppr();qSync()};$('qAppr').onchange=()=>{if($('qAppr').value)pref.set('appr',$('qAppr').value);qSync()};
 function qSync(){const it=S.items.find(i=>i.id===$('qItem').value);
- if(!it){$('qPts').readOnly=false;$('qHint').textContent='';$('qSend').disabled=true;return}
+ if(!it){$('qPts').readOnly=false;$('qHint').textContent='';$('qSend').disabled=true;$('qSave').disabled=true;return}
  if(it.mode==='fixed'){$('qPts').value=it.pts;$('qPts').readOnly=true;$('qHint').textContent=`이 항목은 ${it.pts}점이에요.`}
  else if(it.mode==='upto'){$('qPts').readOnly=false;$('qPts').max=it.pts;if(+$('qPts').value>it.pts)$('qPts').value=it.pts;$('qHint').textContent=`최대 ${it.pts}점까지 신청할 수 있어요.`}
  else{$('qPts').readOnly=false;$('qPts').max=99;$('qHint').textContent=`1장(회)에 ${it.pts}점이에요. 점수 칸에 합계를 써 주세요.`}
- const n=Math.round(+$('qPts').value);$('qSend').disabled=!(n>0&&n<=(it.mode==='upto'?it.pts:99)&&$('qReason').value.trim()&&$('qAppr').value);
- if(!$('qAppr').value)$('qHint').textContent=($('qHint').textContent+' 승인받을 간부도 골라 주세요.').trim()}
+ const n=Math.round(+$('qPts').value);const base=n>0&&n<=(it.mode==='upto'?it.pts:99)&&!!$('qReason').value.trim();$('qSave').disabled=!base;$('qSend').disabled=!(base&&$('qAppr').value);
+ if(!$('qAppr').value)$('qHint').textContent=($('qHint').textContent+' 승인받을 간부를 고르거나, 저장만 해 둘 수 있어요.').trim()}
+$('qSave').onclick=async()=>{const it=S.items.find(i=>i.id===$('qItem').value);if(!it||!me.person_id)return;
+ const pts=Math.round(+$('qPts').value),reason=$('qReason').value.trim(),date=$('qDate').value||today();$('qSave').disabled=true;
+ try{await run(sb.from('requests').insert({person_id:me.person_id,item_id:it.id,category:it.category,label:it.label,pts,reason,date,status:'draft'}));
+  $('qReason').value='';$('qItem').value='';toast('저장해 뒀어요. 위의 "아직 승인 요청 안 한 상점"에서 간부를 골라 요청해 주세요');await load();scrollTo({top:0,behavior:'smooth'})}catch(err){fail(err);qSync()}};
 $('qItem').onchange=qSync;$('qPts').oninput=qSync;$('qReason').oninput=qSync;
 $('qSend').onclick=async()=>{const it=S.items.find(i=>i.id===$('qItem').value);if(!it||!me.person_id)return;
  const pts=Math.round(+$('qPts').value),reason=$('qReason').value.trim(),date=$('qDate').value||today();
@@ -924,7 +950,7 @@ $('myReqs').onclick=async e=>{const b=e.target.closest('[data-qcancel]');if(!b)r
 const toMe=q=>q.approver===me.user_id||(isAdmin()&&!q.approver);
 function renderReq(){
  const others=isAdmin()?S.requests.filter(q=>q.status==='pending'&&!toMe(q)):[];
- const pend=S.requests.filter(q=>q.status==='pending'&&toMe(q)).sort((a,b)=>a.created_at<b.created_at?-1:1),done=S.requests.filter(q=>q.status!=='pending').slice(0,100);
+ const pend=S.requests.filter(q=>q.status==='pending'&&toMe(q)).sort((a,b)=>a.created_at<b.created_at?-1:1),done=S.requests.filter(q=>q.status==='approved'||q.status==='rejected').slice(0,100);
  $('rqPending').innerHTML=(pend.map(q=>reqLine(q,true)).join('')||'<div class="empty">나에게 온 신청이 없어요.</div>')+(others.length?`<details style="margin-top:10px"><summary>다른 간부에게 간 신청 ${others.length}건 (관리자도 처리할 수 있어요)</summary><div class="list">${others.map(q=>reqLine(q,true)).join('')}</div></details>`:'');
  $('rqDone').innerHTML=done.map(q=>reqLine(q,true)).join('')||'<div class="empty">아직 처리한 신청이 없어요.</div>';
 }

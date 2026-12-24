@@ -11,3 +11,7 @@ create unique index if not exists members_one_duty on public.members ((true)) wh
 -- requests_ins: 승인 간부 필수 / requests_read: 신청자·승인 간부·관리자
 -- decide_request: 고른 간부나 관리자만, 기록의 by_name = 승인 간부
 -- 당직사령 정리: is_duty 모두 false, hand_over_duty·duty_candidates·members_one_duty 삭제, private.is_duty()는 관리자만
+
+-- 2026-12-24 적용함 (request_drafts): 병사가 받은 상점을 '요청 전(draft)'으로 저장
+-- status에 'draft' 추가, requests_ins/requests_upd(본인 draft만, pending으로 바꿀 땐 승인 간부 필수)/requests_del(draft·pending 본인)
+-- fill_approver_name 트리거를 insert/update 둘 다, draft→pending 때 created_at 새로
