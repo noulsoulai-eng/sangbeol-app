@@ -25,3 +25,8 @@ create unique index if not exists members_one_duty on public.members ((true)) wh
 -- (push_config): 알림 서버 키 보관, service_role만 읽음
 
 -- 2026-12-24 적용함 (records_lock_giver): 부여자(by_name)는 기록을 넣는 계정의 계급·이름으로 고정, 수정해도 바뀌지 않음
+
+-- 2026-12-24 적용함 (plus_needs_approval, minus_needs_approval): 상점·벌점 모두 간부가 '부여'하면 requests에 승인 전으로 저장,
+-- 부여자와 다른 간부가 승인해야 records에 들어감 (records 직접 입력 막음). requests.type/given_by/given_name, records.approved_name.
+-- give_points(persons, typ, item, lbl, points, why, d, cat, appr): 벌점은 appr 필수. send_request(ids, appr): 병사(상점) 또는 부여 간부.
+-- 승인된 기록의 점수·구분·사람은 관리자만 고칠 수 있음.
