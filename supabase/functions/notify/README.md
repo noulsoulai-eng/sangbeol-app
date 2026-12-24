@@ -1,0 +1,1 @@
+- 알림 서버 프로그램(notify)은 Supabase에 올려 둠. 키는 처음 실행 때 서버가 스스로 만들어 private.push_config에 저장.

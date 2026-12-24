@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>중대 상벌점</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#3f4a24">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="상벌점">
 <meta name="claude:search" content="여러 간부가 같이 쓰는 중대별 상벌점 기록 앱입니다. 병사의 상점과 벌점을 기록하고 누적 점수를 확인하는 휴대폰용 앱입니다. 여러 명을 골라 한 번에 상점이나 벌점을 주고, 인원별 순위와 기록 내역을 보고, 항목과 인원을 직접 관리할 수 있습니다. 올리브색 머리띠와 큰 버튼의 모바일 화면이며, 상벌점 관리부나 생활기록 앱과 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
@@ -368,6 +373,7 @@ details.bfilt>summary{list-style:none}details.bfilt>summary::-webkit-details-mar
 .ipk-p{flex:none;padding:3px 9px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;background:rgba(37,99,235,.1);color:var(--plus)}
 .ipk-p.m{background:rgba(220,38,38,.1);color:var(--minus)}
 .ipk-empty{padding:24px 16px;color:var(--mute);text-align:center}
+.a2hs{border-left:4px solid var(--accent,#5b6b2f);margin-top:0}
 /* 로그인 첫 화면 */
 body.on-auth header{display:none}
 #auth{padding-top:28px}
@@ -426,6 +432,9 @@ body.on-auth header{display:none}
 <div id="skel" class="wrap" aria-label="불러오는 중" role="status"><div class="sk w40"></div><div class="sk h48"></div><div class="sk-row"><div class="sk chipk"></div><div class="sk chipk"></div><div class="sk chipk"></div></div><div class="sk-row"><div class="sk chipk"></div><div class="sk chipk"></div></div><div class="sk w30"></div><div class="sk h64"></div><div class="sk h64"></div><div class="sk h64"></div><p class="mute" style="text-align:center">기록을 불러오는 중이에요…</p></div>
 <div id="qbar" hidden><span id="qbarTxt"></span><button class="btn" type="button" id="qbarBtn">기록하기</button></div>
 <main class="wrap">
+ <div class="card a2hs" id="a2hs" hidden><b>홈 화면에 추가하면 앱처럼 바로 열려요</b>
+  <p class="mute" id="a2hsHow" style="margin:6px 0 8px"></p>
+  <div class="row" style="gap:8px"><button type="button" class="btn" id="a2hsGo" hidden>지금 추가하기</button><button type="button" class="btn ghost" id="a2hsX">닫기</button></div></div>
  <p class="card" id="roNote" hidden style="margin-top:0"></p>
  <section id="tab-add">
   <div class="col">
@@ -577,6 +586,12 @@ body.on-auth header{display:none}
     <div class="list" id="memberList"></div>
    </div>
   </div>
+  <h2>폰 알림</h2>
+  <div class="card" id="pushBox">
+   <p class="mute" style="margin-top:0" id="pushWhy"></p>
+   <p id="pushState" style="font-weight:600;margin:0 0 10px"></p>
+   <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="pushOn">이 기기에서 알림 받기</button><button type="button" class="btn ghost" id="pushTest" hidden>시험 알림 보내기</button><button type="button" class="btn ghost" id="pushOff" hidden>알림 끄기</button></div>
+  </div>
   <h2>불편한 점·바라는 점 보내기</h2>
   <div class="card">
    <p class="mute" style="margin-top:0">써 보다가 불편하거나 헷갈린 점, 있었으면 하는 기능을 적어 주세요. 관리자와 개발자가 바로 봐요.</p>
@@ -725,7 +740,7 @@ async function checkMe(){
  me=data||null;
  if(error||!me||!me.approved||me.blocked){const bl=me&&me.blocked;$('wAgain').hidden=!bl;$('wRetry').hidden=!!bl;$('wTitle').textContent=bl?'가입이 거절되었거나 사용이 막힌 계정이에요':'승인을 기다리는 중';$('wText').textContent=bl?'정보를 잘못 넣었거나 잘못 거절된 거라면 아래 버튼으로 다시 가입 요청을 보낼 수 있어요. 관리자의 승인 대기 목록에 다시 올라가요.':'관리자가 승인하면 바로 쓸 수 있어요. 승인된 뒤 아래 버튼을 눌러 주세요.';show('wait');return}
  if(!$('fBy').value)$('fBy').value=pref.get('by')||meName()||'';
- show('app');listen();if(me.role==='soldier')showTab('me');else if(tab==='me'||(tab==='req'&&!canApprove()))showTab('board');await load();
+ show('app');listen();a2hsRender();if(me.role==='soldier')showTab('me');else if(tab==='me'||(tab==='req'&&!canApprove()))showTab('board');await load();
 }
 function show(w){document.body.classList.toggle('on-auth',w!=='app');$('auth').hidden=w==='app';$('authCard').hidden=w!=='auth';$('waitCard').hidden=w!=='wait';$('app').hidden=w!=='app';$('utabs').hidden=w!=='app';$('sumBox').hidden=w!=='app';if(w!=='app')$('syncNote').textContent=w==='wait'?'':'간부 계정으로 로그인해 주세요.'}
 $('wRetry').onclick=checkMe;
@@ -769,6 +784,35 @@ function pickPerson(title,list){$('ipkT').textContent=title;ipkItems=[];ipkCur='
   $('ipkL').innerHTML=ls.map(a=>`<button type="button" class="ipk-i" data-ipk="${esc(a.user_id)}"><span class="ipk-n">${esc([a.rank,a.display_name].filter(Boolean).join(' '))}</span><span class="mute" style="font-size:13px">${esc(a.unit_name||'')}</span></button>`).join('')||'<div class="ipk-empty">찾는 간부가 없어요.</div>'};
  $('ipkQ').oninput=draw;draw();$('ipk').showModal();return new Promise(r=>ipkRes=r).finally(()=>{$('ipkQ').oninput=ipkRender})}
 function notifyFn(body){try{if(sb.functions&&sb.functions.invoke)sb.functions.invoke('notify',{body}).catch(()=>{})}catch(e){}}
+// ---------- 폰 알림·홈 화면 ----------
+const IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const PUSH_OK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&location.protocol==='https:';
+let swReg=null,a2hsEvt=null;
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;pushRender()}).catch(()=>{})}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();a2hsEvt=e;a2hsRender()});
+function a2hsRender(){const show=!STANDALONE&&matchMedia('(max-width:760px)').matches&&!pref.get('a2hs')&&location.protocol==='https:'&&!!me;$('a2hs').hidden=!show;if(!show)return;
+ $('a2hsGo').hidden=!a2hsEvt;$('a2hsHow').textContent=IS_IOS?'사파리 아래쪽 공유 버튼(□↑)을 누르고 "홈 화면에 추가"를 고르세요. 아이폰은 이렇게 추가해야 폰 알림도 받을 수 있어요.':a2hsEvt?'아래 버튼을 누르면 홈 화면에 아이콘이 생겨요.':'크롬 오른쪽 위 메뉴(⋮)에서 "홈 화면에 추가"를 고르세요.'}
+$('a2hsX').onclick=()=>{pref.set('a2hs','1');a2hsRender()};
+$('a2hsGo').onclick=async()=>{if(!a2hsEvt)return;a2hsEvt.prompt();try{await a2hsEvt.userChoice}catch(e){}a2hsEvt=null;pref.set('a2hs','1');a2hsRender()};
+const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);const r=atob(s);return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function pushSub(){try{const r=swReg||await navigator.serviceWorker.getRegistration();return r?await r.pushManager.getSubscription():null}catch(e){return null}}
+async function pushRender(){if(!$('pushBox'))return;const sol=me&&me.role==='soldier';
+ $('pushWhy').textContent=sol?'상점 신청이 승인되거나 반려되면 이 기기로 알려 줘요.':'병사가 나에게 상점 승인을 요청하면 이 기기로 알려 줘요. 승인하면 그 병사에게도 결과가 가요.';
+ const hide=(on,t,off)=>{$('pushOn').hidden=on;$('pushTest').hidden=t;$('pushOff').hidden=off};
+ if(!PUSH_OK){hide(true,true,true);$('pushState').textContent=IS_IOS&&!STANDALONE?'아이폰은 사파리에서 홈 화면에 추가한 뒤, 그 아이콘으로 열어야 알림을 켤 수 있어요.':'이 브라우저에서는 폰 알림을 쓸 수 없어요. 크롬이나 사파리로 열어 주세요.';return}
+ if(Notification.permission==='denied'){hide(true,true,true);$('pushState').textContent='알림이 막혀 있어요. 브라우저 설정의 사이트 권한에서 이 사이트 알림을 허용해 주세요.';return}
+ const s=await pushSub();if(s){hide(true,false,false);$('pushState').textContent='이 기기에서 알림을 받고 있어요.'}else{hide(false,true,true);$('pushState').textContent='이 기기는 아직 알림이 꺼져 있어요.'}}
+$('pushOn').onclick=async()=>{$('pushOn').disabled=true;try{
+  const perm=await Notification.requestPermission();if(perm!=='granted'){toast('알림을 허용해야 받을 수 있어요');return}
+  const r=swReg||await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+  const {data,error}=await sb.functions.invoke('notify',{body:{kind:'key'}});if(error||!data||!data.publicKey)throw error||new Error('알림 키를 받지 못했어요');
+  let sub=await r.pushManager.getSubscription();if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(data.publicKey)});
+  const j=sub.toJSON();const {error:e2}=await sb.from('push_subscriptions').insert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth});
+  if(e2&&!/duplicate|23505/.test((e2.code||'')+e2.message))throw e2;toast('이 기기에서 알림을 받아요');notifyFn({kind:'test'})
+ }catch(err){fail(err)}finally{$('pushOn').disabled=false;pushRender()}};
+$('pushTest').onclick=()=>{notifyFn({kind:'test'});toast('시험 알림을 보냈어요. 몇 초 안에 떠요')};
+$('pushOff').onclick=async()=>{try{const s=await pushSub();if(s){await sb.from('push_subscriptions').delete().eq('endpoint',s.endpoint);await s.unsubscribe()}toast('이 기기 알림을 껐어요')}catch(err){fail(err)}pushRender()};
 const notifyReq=ids=>{if(ids&&ids.length)notifyFn({kind:'request',ids})};
 const ptsText=i=>i.mode==='upto'?i.pts+'점 이내':i.mode==='per'?'장당 '+i.pts+'점':i.pts+'점';
 
@@ -947,7 +991,7 @@ function renderDrafts(){const ds=myDrafts();$('draftBox').hidden=!ds.length;$('d
  $('draftList').innerHTML=ds.map(q=>`<div class="item rq"><span class="who"><b>${esc(q.label)} <span style="color:var(--plus)">+${q.pts}</span></b><div>${esc(q.date)}${q.reason?' · '+esc(q.reason):''}</div></span><span class="dacts">${ds.length>1?`<button type="button" class="mini" data-dsend="${esc(q.id)}">이것만 요청</button>`:''}<button type="button" class="mini" data-ddel="${esc(q.id)}">지우기</button></span></div>`).join('');
  if(ds.length){renderAppr('dApprQ','dAppr');dSync()}}
 async function sendDrafts(ids){const ap=$('dAppr').value;if(!ap){toast('승인받을 간부를 골라 주세요');return}const apn=$('dAppr').selectedOptions[0].textContent.split(' · ')[0];
- $('dAll').disabled=true;try{await run(sb.from('requests').update({status:'pending',approver:ap}).in('id',ids));toast(`${ids.length}건을 ${apn}님에게 승인 요청했어요`);await load()}catch(err){fail(err);dSync()}}
+ $('dAll').disabled=true;try{await run(sb.from('requests').update({status:'pending',approver:ap}).in('id',ids));notifyReq(ids);toast(`${ids.length}건을 ${apn}님에게 승인 요청했어요`);await load()}catch(err){fail(err);dSync()}}
 $('dAll').onclick=()=>sendDrafts(myDrafts().map(q=>q.id));
 $('draftList').onclick=async e=>{const s=e.target.closest('[data-dsend]'),d=e.target.closest('[data-ddel]');
  if(s)return sendDrafts([s.dataset.dsend]);
@@ -971,7 +1015,7 @@ $('qSend').onclick=async()=>{const it=S.items.find(i=>i.id===$('qItem').value);i
  const pts=Math.round(+$('qPts').value),reason=$('qReason').value.trim(),date=$('qDate').value||today();
  $('qSend').disabled=true;
  const ap=$('qAppr').value,apn=$('qAppr').selectedOptions[0]?$('qAppr').selectedOptions[0].textContent.split(' · ')[0]:'간부';if(!ap){toast('승인받을 간부를 골라 주세요');qSync();return}
- try{await run(sb.from('requests').insert({person_id:me.person_id,item_id:it.id,category:it.category,label:it.label,pts,reason,date,approver:ap}));
+ try{const ins=await run(sb.from('requests').insert({person_id:me.person_id,item_id:it.id,category:it.category,label:it.label,pts,reason,date,approver:ap}).select('id'));notifyReq((ins||[]).map(x=>x.id));
   $('qReason').value='';$('qItem').value='';toast(`신청했어요. ${apn}님이 확인하면 결과가 여기 떠요`);await load()}catch(err){fail(err);qSync()}};
 $('myReqs').onclick=async e=>{
  const ag=e.target.closest('[data-qagain]'),mv=e.target.closest('[data-qmove]');
@@ -1000,7 +1044,7 @@ $('tab-req').addEventListener('click',async e=>{const ok=e.target.closest('[data
  if(no){const a=await ask('신청 반려',`${who}의 "${q.label}" 신청을 반려할까요?`,'반려하기',{danger:true,input:'반려 이유 (병사에게 보여요, 비워도 돼요)',ph:'예: 사진 증빙이 없어요'});if(!a)return;why=a.text}
  else if(!await ask('신청 승인',`${who}에게 "${q.label}" 상점 ${q.pts}점을 줄까요?`,'승인하기'))return;
  (ok||no).disabled=true;
- try{await run(sb.rpc('decide_request',{req:id,ok:!!ok,why:why||''}));toast(ok?`${who}에게 상점 ${q.pts}점을 줬어요`:`${who}의 신청을 반려했어요`);await load()}catch(err){fail(err);(ok||no).disabled=false}});
+ try{await run(sb.rpc('decide_request',{req:id,ok:!!ok,why:why||''}));notifyFn({kind:'decided',id});toast(ok?`${who}에게 상점 ${q.pts}점을 줬어요`:`${who}의 신청을 반려했어요`);await load()}catch(err){fail(err);(ok||no).disabled=false}});
 
 // ---------- 빠른 기록 (사람 창에서 한 번에) ----------
 function quickItems(){const f={};for(const r of S.records)f[r.type+'|'+r.label]=(f[r.type+'|'+r.label]||0)+1;
@@ -1047,6 +1091,7 @@ $('fbSend').onclick=async()=>{const body=$('fbText').value.trim();if(!body)retur
  try{await run(sb.from('feedback').insert({body,name:meName(),role:ROLE[me.role]||'',screen:TN[lastTab]||''}));$('fbText').value='';toast('보냈어요. 고마워요');await loadFb()}catch(err){fail(err);$('fbSend').disabled=false}};
 let xInit=false,xItemsInit=false;
 function renderSet(){
+ pushRender();
  $('adminBox').hidden=!isAdmin();$('unitBox').hidden=!isAdmin();$('addItem').hidden=!isAdmin();
  $('itemsBox').querySelector('summary').textContent=`항목표 ${isAdmin()?'보기 · 고치기':'보기'} (${S.items.length}개)`;if(!xItemsInit){xItemsInit=true;if(matchMedia('(min-width:900px)').matches)$('itemsBox').open=true}
  $('itemNote').textContent=isAdmin()?'항목을 고치거나 지워도 이미 준 상벌점 기록은 그대로 남아요.':'항목은 관리자만 고칠 수 있어요.';
