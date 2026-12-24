@@ -402,6 +402,20 @@ details.bfilt>summary{list-style:none}details.bfilt>summary::-webkit-details-mar
  #ptbl td:nth-child(6){grid-column:3;text-align:end}
 }
 .minusbox{border-left:4px solid var(--minus)}
+/* 신청 목록 한 줄·상세 창 */
+.rqs{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;cursor:pointer;min-height:56px}
+.rqs .who{flex:1;min-width:0}.rqs .who b{display:block;line-height:1.35;word-break:keep-all}
+.rqm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute);font-size:13.5px;margin-top:2px}
+.rqs .st{flex:none}.rqs .ipk-p{flex:none}.chev{flex:none;color:var(--mute);font-size:22px;line-height:1}
+.rqs:hover{border-color:var(--btn)}.rqs:focus-visible{outline:2px solid var(--btn);outline-offset:2px}
+.rqv-item{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.rqv-item .ipk-n{flex:1;line-height:1.4}
+.rqv-dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:14px 0;font-size:15px}
+.rqv-dl dt{color:var(--mute);white-space:nowrap}.rqv-dl dd{margin:0;word-break:keep-all}
+.rqv-l{font-weight:700;margin:14px 0 6px}
+.rqv-r{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;line-height:1.6;max-height:45vh;overflow:auto}
+.rqv-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;position:sticky;bottom:0;padding-top:8px;background:inherit}
+.rqv-acts .btn{flex:1 1 140px}
 /* 로그인 첫 화면 */
 body.on-auth header{display:none}
 #auth{padding-top:28px}
@@ -988,14 +1002,35 @@ function renderLog(){
 const meName=()=>me?((me.rank?me.rank+' ':'')+(me.display_name||'')).trim():'';
 const STL={draft:'요청 전',pending:'기다리는 중',approved:'승인',rejected:'반려'};
 function reqLine(q,withWho){const p=pById(q.person_id);
- return `<div class="item rq"><div style="display:flex;gap:8px;align-items:flex-start"><span class="st ${q.status}">${STL[q.status]}</span>
- <span class="who"><b>${withWho&&p?esc(pName(p))+' · ':''}${esc(q.label)} <span class="ipk-p${q.type==='minus'?' m':''}">${q.type==='minus'?'−':'+'}${q.pts}</span></b>
- <div>${withWho&&p?esc(unitName(p.unit_id))+(p.plt?' '+esc(p.plt):'')+' · ':''}${esc(q.date)}${q.reason?' · '+esc(q.reason):''}</div>
- <div>${q.given_name?'부여 '+esc(q.given_name):'병사 신청'}${q.status==='pending'&&q.approver_name&&!(withWho&&me&&q.approver===me.user_id)?' · 승인 간부 '+esc(q.approver_name):''}</div>
- ${q.status!=='pending'?`<div>${esc(q.decided_name||'')} ${q.status==='approved'?'승인':'반려'}${q.reject_reason?' · '+esc(q.reject_reason):''}</div>`:''}</span></div>
- ${withWho&&q.status==='pending'?`<div class="acts"><button type="button" class="btn" data-qok="${esc(q.id)}">승인</button><button type="button" class="btn ghost" data-qno="${esc(q.id)}">반려</button></div>`:''}
- ${!withWho&&q.status==='pending'?`<div class="acts"><button type="button" class="btn ghost" data-qmove="${esc(q.id)}">승인 간부 바꾸기</button><button type="button" class="btn ghost" data-qcancel="${esc(q.id)}">신청 취소</button></div>`:''}
- ${!withWho&&q.status==='rejected'?`<div class="acts"><button type="button" class="btn" data-qagain="${esc(q.id)}">고쳐서 다시 요청</button></div>`:''}</div>`}
+ const meta=[esc(q.date.slice(5).replace('-','/')),q.given_name?'부여 '+esc(q.given_name):'병사 신청',q.status==='pending'&&q.approver_name&&!(me&&q.approver===me.user_id)?'승인 간부 '+esc(q.approver_name):'',q.status==='rejected'&&q.reject_reason?'반려: '+esc(q.reject_reason):'',q.reason?esc(q.reason.replace(/\s+/g,' ')):''].filter(Boolean).join(' · ');
+ return `<div class="item rqs" data-qview="${esc(q.id)}" role="button" tabindex="0"><span class="st ${q.status}">${STL[q.status]}</span>
+ <span class="who"><b>${withWho&&p?esc(pName(p))+' · ':''}${esc(q.label)}</b><div class="rqm">${meta}</div></span>
+ <span class="ipk-p${q.type==='minus'?' m':''}">${q.type==='minus'?'−':'+'}${q.pts}</span><span class="chev" aria-hidden="true">›</span></div>`}
+const fdt=d=>{const t=new Date(d);return isNaN(t)?'':t.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})};
+function openReqView(id){const q=(S.requests||[]).find(x=>x.id===id);if(!q)return;const p=pById(q.person_id),kind=q.type==='minus'?'벌점':'상점';
+ const isApprover=q.status==='pending'&&q.given_by!==me.user_id&&(q.approver===me.user_id||isAdmin());
+ const isReq=(q.requester===me.user_id||(me.role==='soldier'&&q.person_id===me.person_id))&&q.type!=='minus',isGiver=q.given_by===me.user_id;
+ const prev=(S.requests||[]).filter(x=>x.id!==q.id&&x.person_id===q.person_id&&x.label===q.label&&x.status==='rejected');
+ const row=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:'';
+ let acts='';
+ if(isApprover)acts+=`<button type="button" class="btn" data-qok="${esc(q.id)}">승인</button><button type="button" class="btn ghost" data-qno="${esc(q.id)}">반려</button>`;
+ if(isReq&&q.status==='pending')acts+=`<button type="button" class="btn ghost" data-qmove="${esc(q.id)}">승인 간부 바꾸기</button><button type="button" class="btn ghost" data-qcancel="${esc(q.id)}">신청 취소</button>`;
+ if(isReq&&q.status==='rejected')acts+=`<button type="button" class="btn" data-qagain="${esc(q.id)}">고쳐서 다시 요청</button>`;
+ if(isGiver&&(q.status==='draft'||q.status==='pending'))acts+=`<button type="button" class="btn${q.status==='draft'?'':' ghost'}" data-gsend="${esc(q.id)}">${q.status==='draft'?'승인 요청 보내기':'승인 간부 바꾸기'}</button><button type="button" class="btn ghost" data-gdel="${esc(q.id)}">부여 취소</button>`;
+ $('dTitle').textContent=`${kind} ${STL[q.status]}`;dlgPid=null;
+ $('dBody').innerHTML=`<div class="rqv">
+  <p class="mute" style="margin:0">${p?esc(unitName(p.unit_id))+(p.plt?' · '+esc(p.plt):''):''}</p>
+  <h3 style="margin:2px 0 10px;font-size:19px">${p?esc(pName(p)):'병사'}</h3>
+  <div class="rqv-item"><span class="ipk-n"><b>${esc(q.label)}</b>${q.category?`<br><span class="mute">${esc(q.category)}</span>`:''}</span><span class="ipk-p${q.type==='minus'?' m':''}" style="font-size:15px">${q.type==='minus'?'−':'+'}${q.pts}점</span></div>
+  <dl class="rqv-dl">${row('상태',`<span class="st ${q.status}">${STL[q.status]}</span>`)}${row('한 날짜',esc(q.date))}${row('부여자',q.given_name?esc(q.given_name):'병사 직접 신청')}${row('승인 간부',q.approver_name?esc(q.approver_name):'아직 안 골랐어요')}${row(q.status==='draft'?'부여 시각':'요청 시각',esc(fdt(q.created_at)))}${q.status==='approved'||q.status==='rejected'?row(q.status==='approved'?'승인':'반려',esc(q.decided_name||'')+(q.decided_at?' · '+esc(fdt(q.decided_at)):'')):''}${q.reject_reason?row('반려 사유',`<span style="color:var(--minus)">${esc(q.reject_reason)}</span>`):''}</dl>
+  <p class="rqv-l">사유</p><div class="rqv-r">${q.reason?esc(q.reason):'<span class="mute">적은 사유가 없어요.</span>'}</div>
+  ${prev.length?`<p class="rqv-l">같은 항목 이전 반려 ${prev.length}건</p><div class="list">${prev.slice(0,5).map(x=>`<div class="item"><span class="who"><b>${esc(x.date)} · ${esc(x.decided_name||'')}</b><div>${esc(x.reject_reason||'사유 없음')}</div></span></div>`).join('')}</div>`:''}
+  ${acts?`<div class="rqv-acts">${acts}</div>`:''}</div>`;
+ $('dlg').showModal()}
+$('dBody').addEventListener('click',e=>{const b=e.target.closest('[data-qok],[data-qno],[data-qmove],[data-qcancel],[data-qagain],[data-gsend],[data-gdel]');if(!b||!b.closest('.rqv'))return;
+ $('dlg').close();const ev={target:b};(b.matches('[data-qmove],[data-qcancel],[data-qagain]')?myReqsH:reqTabH)(ev)});
+document.addEventListener('click',e=>{const r=e.target.closest('[data-qview]');if(r&&!e.target.closest('button'))openReqView(r.dataset.qview)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-qview]')){e.preventDefault();openReqView(e.target.dataset.qview)}});
 let qInit=false;
 function renderMe(){
  const p=me&&me.person_id?pById(me.person_id):null;
@@ -1011,7 +1046,7 @@ function renderMe(){
  $('qItem').innerHTML='<option value="">항목을 고르세요</option>'+cats.map(c=>`<optgroup label="${esc(c)}">${its.filter(i=>i.category===c).map(i=>`<option value="${esc(i.id)}">${esc(i.label)} (+${esc(ptsText(i))})</option>`).join('')}</optgroup>`).join('');
  $('qItem').value=its.some(i=>i.id===v)?v:'';qItemLabel();renderAppr();renderDrafts();qSync();
  const pm=S.requests.filter(q=>q.person_id===p.id&&q.type==='minus'&&q.status==='pending');
- $('meMinus').hidden=!pm.length;$('meMinus').innerHTML=pm.length?`<h3 style="margin:0 0 6px">승인 대기 벌점 · ${pm.length}건</h3><p class="mute" style="margin:0 0 8px">간부가 부여했고, 승인되면 점수에 들어가요.</p><div class="list">${pm.map(q=>`<div class="item"><span class="who"><b>${esc(q.label)} <span class="ipk-p m">−${q.pts}</span></b><div>${esc(q.date)} · 부여 ${esc(q.given_name||'')} · 승인 간부 ${esc(q.approver_name||'')}${q.reason?' · '+esc(q.reason):''}</div></span></div>`).join('')}</div>`:'';
+ $('meMinus').hidden=!pm.length;$('meMinus').innerHTML=pm.length?`<h3 style="margin:0 0 6px">승인 대기 벌점 · ${pm.length}건</h3><p class="mute" style="margin:0 0 8px">간부가 부여했고, 승인되면 점수에 들어가요.</p><div class="list">${pm.map(q=>reqLine(q,false)).join('')}</div>`:'';
  $('myReqs').innerHTML=S.requests.filter(q=>q.person_id===p.id&&q.status!=='draft'&&q.type!=='minus').map(q=>reqLine(q,false)).join('')||'<div class="empty">아직 신청한 게 없어요.</div>';
 }
 function renderAppr(qi='qApprQ',si='qAppr'){const q=$(qi).value.trim(),cur=$(si).value||pref.get('appr')||'';
@@ -1062,11 +1097,11 @@ $('qSend').onclick=async()=>{const it=S.items.find(i=>i.id===$('qItem').value);i
  const ap=$('qAppr').value,apn=$('qAppr').selectedOptions[0]?$('qAppr').selectedOptions[0].textContent.split(' · ')[0]:'간부';if(!ap){toast('승인받을 간부를 골라 주세요');qSync();return}
  try{const ins=await run(sb.from('requests').insert({person_id:me.person_id,item_id:it.id,category:it.category,label:it.label,pts,reason,date,approver:ap}).select('id'));notifyReq((ins||[]).map(x=>x.id));
   $('qReason').value='';$('qItem').value='';toast(`신청했어요. ${apn}님이 확인하면 결과가 여기 떠요`);await load()}catch(err){fail(err);qSync()}};
-$('myReqs').onclick=async e=>{
+const myReqsH=async e=>{
  const ag=e.target.closest('[data-qagain]'),mv=e.target.closest('[data-qmove]');
  if(ag){const q=S.requests.find(x=>x.id===ag.dataset.qagain);if(!q)return;const it=S.items.find(i=>i.id===q.item_id)||S.items.find(i=>i.type==='plus'&&i.label===q.label);
   if(it){$('qItem').value=it.id;qItemLabel();$('qItem').dispatchEvent(new Event('change'))}$('qPts').value=q.pts;$('qDate').value=q.date;$('qReason').value=q.reason||'';qSync();
-  $('reqForm').scrollIntoView({behavior:'smooth',block:'start'});toast(q.reject_reason?`반려 이유: ${q.reject_reason}. 고친 뒤 다시 요청해 주세요`:'내용을 고친 뒤 승인 간부를 골라 다시 요청해 주세요');return}
+  showTab('me');$('reqForm').scrollIntoView({behavior:'smooth',block:'start'});toast(q.reject_reason?`반려 이유: ${q.reject_reason}. 고친 뒤 다시 요청해 주세요`:'내용을 고친 뒤 승인 간부를 골라 다시 요청해 주세요');return}
  if(mv){const q=S.requests.find(x=>x.id===mv.dataset.qmove);if(!q)return;
   const list=(S.approvers||[]).filter(a=>a.user_id!==q.approver&&a.user_id!==q.given_by);if(!list.length){toast('바꿀 수 있는 다른 간부가 없어요');return}
   const id=await pickPerson('누구에게 다시 요청할까요?',list);if(!id)return;
@@ -1083,11 +1118,10 @@ function renderReq(){
  $('rqPending').innerHTML=(pend.map(q=>reqLine(q,true)).join('')||'<div class="empty">나에게 온 신청이 없어요.</div>')+(others.length?`<details style="margin-top:10px"><summary>다른 간부에게 간 신청 ${others.length}건 (관리자도 처리할 수 있어요)</summary><div class="list">${others.map(q=>reqLine(q,true)).join('')}</div></details>`:'');
  const mine=S.requests.filter(q=>q.given_by===me.user_id&&(q.status==='draft'||q.status==='pending'||q.status==='rejected')).sort((a,b)=>a.created_at<b.created_at?1:-1).slice(0,60);
  $('rqMineH').hidden=$('rqMineP').hidden=!mine.length;
- $('rqMine').innerHTML=mine.map(q=>{const p=pById(q.person_id);return `<div class="item rq"><div style="display:flex;gap:8px;align-items:flex-start"><span class="st ${q.status}">${q.status==='draft'?'요청 전':STL[q.status]}</span><span class="who"><b>${p?esc(pName(p))+' · ':''}${esc(q.label)} <span class="ipk-p${q.type==='minus'?' m':''}">${q.type==='minus'?'−':'+'}${q.pts}</span></b><div>${esc(q.date)}${q.approver_name?' · 승인 간부 '+esc(q.approver_name):q.requester?' · 병사가 요청할 차례':' · 계정 없는 병사'}${q.status==='rejected'?' · 반려'+(q.reject_reason?': '+esc(q.reject_reason):''):''}</div></span></div>
-  ${q.status!=='rejected'?`<div class="acts"><button type="button" class="btn ghost" data-gsend="${esc(q.id)}">${q.status==='draft'?'승인 요청 보내기':'승인 간부 바꾸기'}</button><button type="button" class="btn ghost" data-gdel="${esc(q.id)}">부여 취소</button></div>`:''}</div>`}).join('');
+ $('rqMine').innerHTML=mine.map(q=>reqLine(q,true)).join('');
  $('rqDone').innerHTML=done.map(q=>reqLine(q,true)).join('')||'<div class="empty">아직 처리한 신청이 없어요.</div>';
 }
-$('tab-req').addEventListener('click',async e=>{
+const reqTabH=async e=>{
  const gs=e.target.closest('[data-gsend]'),gd=e.target.closest('[data-gdel]');
  if(gs){const q=S.requests.find(x=>x.id===gs.dataset.gsend);if(!q)return;const id=await pickPerson('승인받을 간부 고르기',(S.approvers||[]).filter(a=>a.user_id!==me.user_id&&a.user_id!==q.approver));if(!id)return;
   try{await run(sb.rpc('send_request',{ids:[q.id],appr:id}));notifyReq([q.id]);const a=(S.approvers||[]).find(x=>x.user_id===id)||{};toast(`${[a.rank,a.display_name].filter(Boolean).join(' ')}님에게 승인을 요청했어요`);await load()}catch(err){fail(err)}return}
@@ -1098,7 +1132,7 @@ $('tab-req').addEventListener('click',async e=>{
  if(no){const a=await ask('신청 반려',`${who}의 "${q.label}" 신청을 반려할까요?`,'반려하기',{danger:true,input:'반려 이유 (병사에게 보여요, 비워도 돼요)',ph:'예: 사진 증빙이 없어요'});if(!a)return;why=a.text}
  else if(!await ask('승인',`${who}의 "${q.label}" ${q.type==='minus'?'벌점':'상점'} ${q.pts}점을 승인할까요? 승인하면 점수에 들어가요.`,'승인하기'))return;
  (ok||no).disabled=true;
- try{await run(sb.rpc('decide_request',{req:id,ok:!!ok,why:why||''}));notifyFn({kind:'decided',id});toast(ok?`${who}의 ${q.type==='minus'?'벌점':'상점'} ${q.pts}점을 승인했어요`:`${who}의 ${q.type==='minus'?'벌점':'상점'}을 반려했어요`);await load()}catch(err){fail(err);(ok||no).disabled=false}});
+ try{await run(sb.rpc('decide_request',{req:id,ok:!!ok,why:why||''}));notifyFn({kind:'decided',id});toast(ok?`${who}의 ${q.type==='minus'?'벌점':'상점'} ${q.pts}점을 승인했어요`:`${who}의 ${q.type==='minus'?'벌점':'상점'}을 반려했어요`);await load()}catch(err){fail(err);(ok||no).disabled=false}};
 
 // ---------- 빠른 기록 (사람 창에서 한 번에) ----------
 function quickItems(){const f={};for(const r of S.records)f[r.type+'|'+r.label]=(f[r.type+'|'+r.label]||0)+1;
