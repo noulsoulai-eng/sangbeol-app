@@ -416,6 +416,10 @@ details.bfilt>summary{list-style:none}details.bfilt>summary::-webkit-details-mar
 .rqv-r{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;line-height:1.6;max-height:45vh;overflow:auto}
 .rqv-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;position:sticky;bottom:0;padding-top:8px;background:inherit}
 .rqv-acts .btn{flex:1 1 140px}
+.pwwrap{position:relative}.pwwrap input{padding-right:52px;width:100%;box-sizing:border-box}
+.pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:var(--mute);cursor:pointer;border-radius:10px}
+.pweye:hover{color:var(--ink)}.pweye .eyeoff{display:none}.pweye.on .eyeoff{display:inline}.pweye.on{color:var(--ink)}
+select{text-overflow:ellipsis}
 /* 로그인 첫 화면 */
 body.on-auth header{display:none}
 #auth{padding-top:28px}
@@ -449,18 +453,18 @@ body.on-auth header{display:none}
 <section id="auth">
  <div class="brand" id="brand"><svg width="56" height="56" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2l11 4v8c0 7-5 12-11 14C9 26 4 21 4 14V6z" fill="#3f4a24"/><path d="M10 15l4 4 7-8" stroke="#d9c98f" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <h1>중대 상벌점</h1><p>간부와 병사가 함께 쓰는 상점·벌점 기록</p></div>
- <div class="card" id="authCard">
+ <form class="card" id="authCard" autocomplete="on" novalidate>
   <h2 id="aTitle" style="margin-top:0">로그인</h2>
   <div id="aNameF" hidden>
    <div class="field"><span style="font-size:13px;color:var(--mute)">나는</span><div class="seg" id="aKind" role="radiogroup" aria-label="병사인지 간부인지"><button type="button" data-k="soldier" role="radio" aria-checked="false">병사</button><button type="button" data-k="officer" role="radio" aria-checked="false">간부</button></div></div>
-   <div class="row" style="margin-top:10px"><div class="field" style="flex:0 1 120px"><label for="aRank">계급</label><select id="aRank"><option value="">먼저 위에서 고르세요</option></select></div><div class="field"><label for="aName">이름</label><input id="aName" autocomplete="name" placeholder="예: 홍길동"></div></div>
+   <div class="row" style="margin-top:10px"><div class="field" style="flex:0 1 128px;min-width:112px"><label for="aRank">계급</label><select id="aRank" autocomplete="off"><option value="">신분 먼저</option></select></div><div class="field"><label for="aName">이름</label><input id="aName" autocomplete="name" placeholder="예: 홍길동"></div></div>
   </div>
-  <div class="field" style="margin-top:10px"><label for="aEmail">이메일</label><input id="aEmail" type="email" autocomplete="email" inputmode="email"></div>
-  <div class="field" style="margin-top:10px"><label for="aPw">비밀번호 (6자 이상)</label><input id="aPw" type="password" autocomplete="current-password"></div>
+  <div class="field" style="margin-top:10px"><label for="aEmail">이메일</label><input id="aEmail" name="email" type="email" autocomplete="username email" inputmode="email" autocapitalize="off" spellcheck="false" required></div>
+  <div class="field" style="margin-top:10px"><label for="aPw">비밀번호 (6자 이상)</label><div class="pwwrap"><input id="aPw" name="password" type="password" autocomplete="current-password" required><button type="button" class="pweye" id="aPwEye" aria-label="비밀번호 보기" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eyeoff" d="M4 4l16 16"/></svg></button></div></div>
   <p class="err" id="aErr"></p>
-  <button class="btn wide" id="aGo" type="button">로그인</button>
+  <button class="btn wide" id="aGo" type="submit">로그인</button>
   <button class="btn ghost wide" id="aSwitch" type="button" style="margin-top:8px">처음이면 가입하기</button>
- </div>
+ </form>
  <div class="card" id="waitCard" hidden>
   <h2 style="margin-top:0" id="wTitle">승인을 기다리는 중</h2>
   <p id="wText">관리자가 승인하면 바로 쓸 수 있어요. 승인된 뒤 아래 버튼을 눌러 주세요.</p>
@@ -761,10 +765,13 @@ let aKind='';
 const KIND_RANKS={soldier:['이병','일병','상병','병장'],officer:['하사','중사','상사','원사','준위','소위','중위','대위','소령','중령','대령']};
 $('aKind').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;aKind=b.dataset.k;
  document.querySelectorAll('#aKind button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});
- const v=$('aRank').value;$('aRank').innerHTML='<option value="">고르세요</option>'+KIND_RANKS[aKind].map(r=>`<option${r===v?' selected':''}>${r}</option>`).join('')};
+ const v=$('aRank').value;$('aRank').innerHTML='<option value="">계급 고르기</option>'+KIND_RANKS[aKind].map(r=>`<option${r===v?' selected':''}>${r}</option>`).join('')};
 function authMode(){ $('aTitle').textContent=signup?'가입하기':'로그인';$('aNameF').hidden=!signup;$('aGo').textContent=signup?'가입하기':'로그인';$('aSwitch').textContent=signup?'이미 계정이 있으면 로그인':'처음이면 가입하기';$('aPw').autocomplete=signup?'new-password':'current-password';$('aErr').textContent=''}
 $('aSwitch').onclick=()=>{signup=!signup;authMode()};
-$('aGo').onclick=async()=>{
+$('authCard').addEventListener('submit',e=>{e.preventDefault();if(!$('aGo').disabled)doAuth()});
+$('aPwEye').onclick=()=>{const i=$('aPw'),show=i.type==='password';i.type=show?'text':'password';$('aPwEye').setAttribute('aria-pressed',show);$('aPwEye').setAttribute('aria-label',show?'비밀번호 숨기기':'비밀번호 보기');$('aPwEye').classList.toggle('on',show);i.focus()};
+const doAuth=async()=>{
+ if($('aPw').type==='text')$('aPwEye').click();
  const email=$('aEmail').value.trim(),password=$('aPw').value,name=$('aName').value.trim();
  if(!email||password.length<6){$('aErr').textContent='이메일과 6자 이상 비밀번호를 넣어 주세요.';return}
  const rank=$('aRank').value;
