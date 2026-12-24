@@ -52,6 +52,7 @@ textarea{min-height:70px}
 .seg button{border:0;background:var(--card);padding:12px;min-height:48px;font-weight:600;font-size:16px}
 .seg button.on[data-t=plus]{background:var(--plus);color:#fff}
 .seg button.on[data-t=minus]{background:var(--minus);color:#fff}
+#aKind button.on{background:var(--btn);color:var(--btnInk)}
 .btn{border:0;border-radius:12px;padding:12px 16px;min-height:48px;font-weight:700;background:var(--btn);color:var(--btnInk)}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:600}
 .btn.danger{background:var(--minus);color:#fff}
@@ -185,6 +186,7 @@ header h1{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 header h1 span,header h1{flex:1 1 auto}
 .sum span{display:block;overflow:hidden;text-overflow:ellipsis}
 #memberList .item,#fbList .item{flex-wrap:wrap}
+.kb{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:1px}.kb.s{background:var(--pendbg);color:var(--pendink)}.kb.o{background:var(--plusbg);color:var(--plus)}
 .racts{display:flex;gap:2px;flex:none;align-items:center}
 @media(max-width:600px){.list .item>.tag{display:none}.list .item:has(>.tag.p){border-left:4px solid var(--plus)}.list .item:has(>.tag.m){border-left:4px solid var(--minus)}.racts .ed{min-width:44px;padding:0}.racts .ed span{display:none}.racts .ed::before{content:'✎';font-size:18px}.racts .x{min-width:40px}}
 .item .who{flex:1 1 150px;min-width:0}
@@ -290,7 +292,10 @@ body.qbar-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 <section id="auth">
  <div class="card" id="authCard">
   <h2 id="aTitle" style="margin-top:0">로그인</h2>
-  <div class="row" id="aNameF" hidden><div class="field" style="flex:0 1 120px"><label for="aRank">계급</label><select id="aRank"><option value="">고르세요</option><option>하사</option><option>중사</option><option>상사</option><option>원사</option><option>준위</option><option>소위</option><option>중위</option><option>대위</option><option>소령</option><option>중령</option><option>대령</option><option>병장</option><option>상병</option><option>일병</option><option>이병</option><option>군무원</option></select></div><div class="field"><label for="aName">이름</label><input id="aName" autocomplete="name" placeholder="예: 홍길동"></div></div>
+  <div id="aNameF" hidden>
+   <div class="field"><span style="font-size:13px;color:var(--mute)">나는</span><div class="seg" id="aKind" role="radiogroup" aria-label="병사인지 간부인지"><button type="button" data-k="soldier" role="radio" aria-checked="false">용사 (병사)</button><button type="button" data-k="officer" role="radio" aria-checked="false">간부</button></div></div>
+   <div class="row" style="margin-top:10px"><div class="field" style="flex:0 1 120px"><label for="aRank">계급</label><select id="aRank"><option value="">먼저 위에서 고르세요</option></select></div><div class="field"><label for="aName">이름</label><input id="aName" autocomplete="name" placeholder="예: 홍길동"></div></div>
+  </div>
   <div class="field" style="margin-top:10px"><label for="aEmail">이메일</label><input id="aEmail" type="email" autocomplete="email" inputmode="email"></div>
   <div class="field" style="margin-top:10px"><label for="aPw">비밀번호 (6자 이상)</label><input id="aPw" type="password" autocomplete="current-password"></div>
   <p class="err" id="aErr"></p>
@@ -419,7 +424,7 @@ body.qbar-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 
  <section id="tab-set" hidden>
   <div id="adminBox" hidden>
-   <h2>간부 승인과 권한 (관리자만 보여요)</h2>
+   <h2>가입 승인과 권한 (관리자만 보여요)</h2>
    <div class="card">
     <p class="mute" style="margin-top:0"><b>관리자</b>는 모든 중대와 항목·권한을 관리해요. <b>중대 간부</b>는 소속 중대에서만 상벌점을 주고 인원을 추가·수정해요. <b>소대 간부</b>는 소속 소대에서만 주고 고쳐요. <b>용사</b>는 명단의 본인과 연결하면 자기 점수만 보고 상점을 신청해요. <b>열람만</b>은 소속 중대 기록을 보기만 해요. <b>당직사령</b>에 체크한 사람은 모든 중대의 상점 신청을 승인·반려해요. 당직이 바뀌면 체크를 옮겨 주세요.</p>
     <div class="list" id="memberList"></div>
@@ -551,16 +556,22 @@ let rt=null,rtTimer;
 function listen(){if(rt)return;rt=sb.channel('db').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(rtTimer);rtTimer=setTimeout(load,400)}).subscribe(st=>{if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){const c=rt;rt=null;try{sb.removeChannel(c)}catch(e){}setTimeout(()=>{if(me&&!$('app').hidden)listen()},10000)}})}
 
 // ---------- 로그인 ----------
+let aKind='';
+const KIND_RANKS={soldier:['이병','일병','상병','병장'],officer:['하사','중사','상사','원사','준위','소위','중위','대위','소령','중령','대령','군무원']};
+$('aKind').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;aKind=b.dataset.k;
+ document.querySelectorAll('#aKind button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});
+ const v=$('aRank').value;$('aRank').innerHTML='<option value="">고르세요</option>'+KIND_RANKS[aKind].map(r=>`<option${r===v?' selected':''}>${r}</option>`).join('')};
 function authMode(){ $('aTitle').textContent=signup?'가입하기':'로그인';$('aNameF').hidden=!signup;$('aGo').textContent=signup?'가입하기':'로그인';$('aSwitch').textContent=signup?'이미 계정이 있으면 로그인':'처음이면 가입하기';$('aPw').autocomplete=signup?'new-password':'current-password';$('aErr').textContent=''}
 $('aSwitch').onclick=()=>{signup=!signup;authMode()};
 $('aGo').onclick=async()=>{
  const email=$('aEmail').value.trim(),password=$('aPw').value,name=$('aName').value.trim();
  if(!email||password.length<6){$('aErr').textContent='이메일과 6자 이상 비밀번호를 넣어 주세요.';return}
  const rank=$('aRank').value;
+ if(signup&&!aKind){$('aErr').textContent='용사인지 간부인지 먼저 골라 주세요.';return}
  if(signup&&(!name||!rank)){$('aErr').textContent='계급과 이름을 넣어 주세요.';return}
  $('aGo').disabled=true;$('aErr').textContent='';
  try{
-  if(signup){const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:name,rank},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+  if(signup){const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:name,rank,kind:aKind},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
    if(!data.session){signup=false;authMode();$('aErr').textContent='인증 메일을 보냈어요. 메일의 링크를 누르면 빈 화면이나 오류가 떠도 인증은 끝나요. 이 앱으로 돌아와 로그인해 주세요.'}}
   else{const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error}
  }catch(e){$('aErr').textContent=/Invalid login/i.test(e.message)?'이메일이나 비밀번호가 맞지 않아요.':/not confirmed/i.test(e.message)?'메일 인증을 먼저 해 주세요. 받은편지함을 확인해 주세요.':/already registered/i.test(e.message)?'이미 가입된 이메일이에요. 로그인해 주세요.':/rate limit/i.test(e.message)?'가입 메일을 짧은 시간에 너무 많이 보내서 잠시 막혔어요. 1시간쯤 뒤에 다시 해 주세요.':/fetch|network|Failed/i.test(e.message)?'서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.':'안 됐어요: '+e.message}
@@ -798,15 +809,16 @@ function renderSet(){
  if(isAdmin()){
   const st=m=>m.blocked?'blocked':m.approved?'active':'pending';
   const uSel=m=>`<select class="mini" data-munit="${esc(m.user_id)}" aria-label="소속 중대"><option value="">소속 중대 없음</option>${S.units.map(u=>`<option value="${esc(u.id)}"${u.id===m.unit_id?' selected':''}>${esc(u.name)}</option>`).join('')}</select>`;
-  const eff=m=>!m.approved&&!m.blocked&&m.role==='viewer'&&SOLDIER_RANKS.includes(m.rank)?'soldier':m.role;
-  const rSel=m=>{const cur=eff(m);return `<select class="mini" data-mrole="${esc(m.user_id)}" aria-label="권한">${Object.entries(ROLE).map(([k,v])=>`<option value="${k}"${k===cur?' selected':''}>${v}</option>`).join('')}</select>`};
+  const isSolK=m=>m.kind==='soldier'||(!m.kind&&SOLDIER_RANKS.includes(m.rank));
+  const eff=m=>!m.approved&&!m.blocked&&m.role==='viewer'&&isSolK(m)?'soldier':m.role;
+  const rSel=m=>{const cur=eff(m),ok=k=>k===cur||k==='viewer'||(isSolK(m)?k==='soldier':k!=='soldier');return `<select class="mini" data-mrole="${esc(m.user_id)}" aria-label="권한">${Object.entries(ROLE).filter(([k])=>ok(k)).map(([k,v])=>`<option value="${k}"${k===cur?' selected':''}>${v}</option>`).join('')}</select>`};
   const pSel=m=>{const ps=S.people.filter(x=>x.unit_id===m.unit_id&&x.active!==false);const taken=new Set(S.members.filter(x=>x.person_id&&x.user_id!==m.user_id).map(x=>x.person_id));
    const guess=m.person_id||((ps.find(x=>x.name===m.display_name&&!taken.has(x.id))||{}).id)||'';
    return eff(m)!=='soldier'?'':!m.unit_id?'<span class="mini">중대를 먼저 고르세요</span>':`<select class="mini" data-mperson="${esc(m.user_id)}" aria-label="명단의 누구인지"><option value="">명단에서 누구인지 고르세요</option>${ps.map(x=>`<option value="${esc(x.id)}"${x.id===guess?' selected':''}${taken.has(x.id)?' disabled':''}>${esc((x.plt?x.plt+' ':'')+x.rank+' '+x.name)}</option>`).join('')}</select>`};
   const lSel=m=>{if(eff(m)!=='plt_officer')return '';const ls=plts(S.people.filter(x=>x.unit_id===m.unit_id));if(m.plt&&!ls.includes(m.plt))ls.push(m.plt);
    return `<select class="mini" data-mplt="${esc(m.user_id)}" aria-label="소속 소대"><option value="">소대 고르기</option>${ls.map(x=>`<option${x===m.plt?' selected':''}>${esc(x)}</option>`).join('')}</select>`};
   const dChk=m=>eff(m)==='soldier'?'':`<label class="mini" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" data-mduty="${esc(m.user_id)}"${m.is_duty?' checked':''}>당직사령</label>`;
-  const who=m=>`<span class="who"><b>${m.rank?esc(m.rank)+' ':''}${esc(m.display_name||'(이름 없음)')}</b><div>${esc(m.email)}</div></span>`;
+  const who=m=>`<span class="who"><span class="kb ${isSolK(m)?'s':'o'}">${isSolK(m)?'용사':'간부'}</span><b>${m.rank?esc(m.rank)+' ':''}${esc(m.display_name||'(이름 없음)')}</b><div>${esc(m.email)}</div></span>`;
   const row=m=>{const me1=m.user_id===me.user_id,k=st(m);
    if(k==='pending')return `<div class="item">${who(m)}${rSel(m)}${uSel(m)}${lSel(m)}${pSel(m)}<button type="button" class="btn" data-mact="approve" data-uid="${esc(m.user_id)}">승인</button><button type="button" class="btn ghost" data-mact="reject" data-uid="${esc(m.user_id)}">거절</button></div>`;
    if(k==='active')return `<div class="item">${who(m)}${me1?`<span class="mini">${ROLE[m.role]} · 나</span>`:rSel(m)}${uSel(m)}${lSel(m)}${pSel(m)}${dChk(m)}${me1?'':`<button type="button" class="btn ghost" data-mact="kick" data-uid="${esc(m.user_id)}">내보내기</button>`}</div>`;
