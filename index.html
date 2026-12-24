@@ -305,6 +305,7 @@ body.qbar-on .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
  <div class="card" id="waitCard" hidden>
   <h2 style="margin-top:0" id="wTitle">승인을 기다리는 중</h2>
   <p id="wText">관리자가 승인하면 바로 쓸 수 있어요. 승인된 뒤 아래 버튼을 눌러 주세요.</p>
+  <button class="btn wide" id="wAgain" type="button" hidden>다시 가입 요청하기</button>
   <button class="btn wide" id="wRetry" type="button">다시 확인</button>
   <button class="btn ghost wide" id="wOut" type="button" style="margin-top:8px">로그아웃</button>
  </div>
@@ -509,7 +510,7 @@ let me=null,sel=new Set(),type='plus',tab='add',undoFn=null,tTimer,signup=false;
 function toast(msg,undo){$('toastMsg').textContent=msg;undoFn=undo||null;$('toastBtn').hidden=!undo;$('toast').hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>{$('toast').hidden=true;undoFn=null},6000)}
 $('toastBtn').onclick=async()=>{const f=undoFn;undoFn=null;$('toast').hidden=true;if(f){await f();await load()}};
 const fail=(e)=>{console.error(e);const t=String(e&&e.message||''),c=String(e&&e.code||'');
- toast(/마지막 남은 관리자|자기 계정|관리자만|당직사령|이미 처리|찾지 못했/.test(t)?t
+ toast(/마지막 남은 관리자|자기 계정|관리자만|당직사령|이미 처리|찾지 못했|이미 승인을 기다리는/.test(t)?t
   :/row-level security|permission denied|42501/.test(t+c)?'이 일은 내 권한으로 할 수 없어요. 권한이 바뀌었으면 화면을 새로고침해 주세요.'
   :/violates check|23514/.test(t+c)?'입력한 값이 맞지 않아요. 점수와 글자 수를 확인해 주세요.'
   :/duplicate|23505/.test(t+c)?'이미 있는 내용이에요.'
@@ -572,7 +573,8 @@ $('aGo').onclick=async()=>{
  $('aGo').disabled=true;$('aErr').textContent='';
  try{
   if(signup){const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:name,rank,kind:aKind},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
-   if(!data.session){signup=false;authMode();$('aErr').textContent='인증 메일을 보냈어요. 메일의 링크를 누르면 빈 화면이나 오류가 떠도 인증은 끝나요. 이 앱으로 돌아와 로그인해 주세요.'}}
+   if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){signup=false;authMode();$('aErr').textContent='이미 가입된 이메일이라 메일이 가지 않아요. 그때 정한 비밀번호로 로그인해 주세요. 거절된 계정이면 로그인한 뒤 "다시 가입 요청하기"를 누르면 돼요.'}
+   else if(!data.session){signup=false;authMode();$('aErr').textContent='인증 메일을 보냈어요. 메일의 링크를 누르면 빈 화면이나 오류가 떠도 인증은 끝나요. 이 앱으로 돌아와 로그인해 주세요. 메일이 안 보이면 스팸함도 봐 주세요.'}}
   else{const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error}
  }catch(e){$('aErr').textContent=/Invalid login/i.test(e.message)?'이메일이나 비밀번호가 맞지 않아요.':/not confirmed/i.test(e.message)?'메일 인증을 먼저 해 주세요. 받은편지함을 확인해 주세요.':/already registered/i.test(e.message)?'이미 가입된 이메일이에요. 로그인해 주세요.':/rate limit/i.test(e.message)?'가입 메일을 짧은 시간에 너무 많이 보내서 잠시 막혔어요. 1시간쯤 뒤에 다시 해 주세요.':/fetch|network|Failed/i.test(e.message)?'서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.':'안 됐어요: '+e.message}
  $('aGo').disabled=false;$('aPw').value='';
@@ -583,12 +585,13 @@ async function checkMe(){
  const {data,error}=await sb.from('members').select('*').eq('user_id',session.user.id).maybeSingle();
  if(error&&!data){show('auth');$('aErr').textContent='서버에 연결하지 못했어요. 인터넷을 확인하고 아래 다시 시도를 눌러 주세요.';netState(false);return}
  me=data||null;
- if(error||!me||!me.approved||me.blocked){const bl=me&&me.blocked;$('wTitle').textContent=bl?'사용이 막힌 계정이에요':'승인을 기다리는 중';$('wText').textContent=bl?'관리자가 이 계정의 사용을 막았어요. 필요하면 관리자에게 차단 해제를 요청해 주세요.':'관리자가 승인하면 바로 쓸 수 있어요. 승인된 뒤 아래 버튼을 눌러 주세요.';show('wait');return}
+ if(error||!me||!me.approved||me.blocked){const bl=me&&me.blocked;$('wAgain').hidden=!bl;$('wRetry').hidden=!!bl;$('wTitle').textContent=bl?'가입이 거절되었거나 사용이 막힌 계정이에요':'승인을 기다리는 중';$('wText').textContent=bl?'정보를 잘못 넣었거나 잘못 거절된 거라면 아래 버튼으로 다시 가입 요청을 보낼 수 있어요. 관리자의 승인 대기 목록에 다시 올라가요.':'관리자가 승인하면 바로 쓸 수 있어요. 승인된 뒤 아래 버튼을 눌러 주세요.';show('wait');return}
  if(!$('fBy').value)$('fBy').value=pref.get('by')||me.display_name||'';
  show('app');listen();if(me.role==='soldier')showTab('me');else if(me.is_duty&&!['admin','officer','plt_officer'].includes(me.role))showTab('req');else if(tab==='me'||(tab==='req'&&!isDuty())||(tab==='add'&&!['admin','officer','plt_officer'].includes(me.role)))showTab('board');await load();
 }
 function show(w){$('auth').hidden=w==='app';$('authCard').hidden=w!=='auth';$('waitCard').hidden=w!=='wait';$('app').hidden=w!=='app';$('utabs').hidden=w!=='app';$('newBtn').hidden=w!=='app';$('sumBox').hidden=w!=='app';if(w!=='app')$('syncNote').textContent=w==='wait'?'':'간부 계정으로 로그인해 주세요.'}
 $('wRetry').onclick=checkMe;
+$('wAgain').onclick=async()=>{$('wAgain').disabled=true;try{const {error}=await sb.rpc('request_again');if(error)throw error;toast('다시 가입 요청을 보냈어요. 관리자가 승인하면 쓸 수 있어요');await checkMe()}catch(e){fail(e)}finally{$('wAgain').disabled=false}};
 const logout=async()=>{await sb.auth.signOut();if(rt){sb.removeChannel(rt);rt=null}S.records=[];S.people=[];checkMe()};
 $('wOut').onclick=logout;$('logout').onclick=logout;
 sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT')setTimeout(checkMe)});
