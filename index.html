@@ -186,6 +186,8 @@ header h1{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 header h1 span,header h1{flex:1 1 auto}
 .sum span{display:block;overflow:hidden;text-overflow:ellipsis}
 #memberList .item,#fbList .item{flex-wrap:wrap}
+.mini.pick{flex:1 1 200px;text-align:left;white-space:normal}.mini.pick.on{border-color:var(--btn);font-weight:600}
+#pkL button.item:disabled{opacity:.5}
 .kb{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:1px}.kb.s{background:var(--pendbg);color:var(--pendink)}.kb.o{background:var(--plusbg);color:var(--plus)}
 .racts{display:flex;gap:2px;flex:none;align-items:center}
 @media(max-width:600px){.list .item>.tag{display:none}.list .item:has(>.tag.p){border-left:4px solid var(--plus)}.list .item:has(>.tag.m){border-left:4px solid var(--minus)}.racts .ed{min-width:44px;padding:0}.racts .ed span{display:none}.racts .ed::before{content:'✎';font-size:18px}.racts .x{min-width:40px}}
@@ -815,9 +817,10 @@ function renderSet(){
   const isSolK=m=>m.kind==='soldier'||(!m.kind&&SOLDIER_RANKS.includes(m.rank));
   const eff=m=>!m.approved&&!m.blocked&&m.role==='viewer'&&isSolK(m)?'soldier':m.role;
   const rSel=m=>{const cur=eff(m),ok=k=>k===cur||k==='viewer'||(isSolK(m)?k==='soldier':k!=='soldier');return `<select class="mini" data-mrole="${esc(m.user_id)}" aria-label="권한">${Object.entries(ROLE).filter(([k])=>ok(k)).map(([k,v])=>`<option value="${k}"${k===cur?' selected':''}>${v}</option>`).join('')}</select>`};
-  const pSel=m=>{const ps=S.people.filter(x=>x.unit_id===m.unit_id&&x.active!==false);const taken=new Set(S.members.filter(x=>x.person_id&&x.user_id!==m.user_id).map(x=>x.person_id));
-   const guess=m.person_id||((ps.find(x=>x.name===m.display_name&&!taken.has(x.id))||{}).id)||'';
-   return eff(m)!=='soldier'?'':!m.unit_id?'<span class="mini">중대를 먼저 고르세요</span>':`<select class="mini" data-mperson="${esc(m.user_id)}" aria-label="명단의 누구인지"><option value="">명단에서 누구인지 고르세요</option>${ps.map(x=>`<option value="${esc(x.id)}"${x.id===guess?' selected':''}${taken.has(x.id)?' disabled':''}>${esc((x.plt?x.plt+' ':'')+x.rank+' '+x.name)}</option>`).join('')}</select>`};
+  const pSel=m=>{if(eff(m)!=='soldier')return '';const taken=takenSet(m.user_id);
+   const cand=S.people.filter(x=>x.active!==false&&x.name===m.display_name&&!taken.has(x.id)&&(!m.unit_id||x.unit_id===m.unit_id));
+   const guess=m.person_id||(cand.length===1?cand[0].id:'');const gp=guess&&pById(guess);
+   return `<button type="button" class="mini pick${gp?' on':''}" data-mperson="${esc(m.user_id)}" value="${esc(guess)}">${gp?`🔍 ${esc(unitName(gp.unit_id))} ${esc(gp.plt||'')} ${esc(gp.rank)} ${esc(gp.name)}`:'🔍 명단에서 찾아 연결'}</button>`};
   const lSel=m=>{if(eff(m)!=='plt_officer')return '';const ls=plts(S.people.filter(x=>x.unit_id===m.unit_id));if(m.plt&&!ls.includes(m.plt))ls.push(m.plt);
    return `<select class="mini" data-mplt="${esc(m.user_id)}" aria-label="소속 소대"><option value="">소대 고르기</option>${ls.map(x=>`<option${x===m.plt?' selected':''}>${esc(x)}</option>`).join('')}</select>`};
   const dChk=m=>eff(m)==='soldier'?'':`<label class="mini" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" data-mduty="${esc(m.user_id)}"${m.is_duty?' checked':''}>당직사령</label>`;
@@ -883,6 +886,29 @@ $('saveBtn').onclick=async()=>{
 ['bPeriod','bSort','bPlt'].forEach(i=>$(i).onchange=renderBoard);$('bSearch').oninput=renderBoard;
 $('board').onclick=e=>{const b=e.target.closest('[data-who]');if(b)openPerson(b.dataset.who)};
 let dlgPid=null;
+const takenSet=uid=>new Set(S.members.filter(x=>x.person_id&&x.user_id!==uid).map(x=>x.person_id));
+let pk={uid:null,unit:'',plt:'',q:''};
+function openPicker(uid){const m=S.members.find(x=>x.user_id===uid);if(!m)return;dlgPid=null;
+ pk={uid,unit:m.unit_id||'',plt:'',q:''};
+ $('dTitle').textContent=`명단에서 고르기 · ${(m.rank?m.rank+' ':'')+(m.display_name||'')}`;
+ $('dBody').innerHTML=`<p class="mute" style="margin-top:0">이 계정이 명단의 누구인지 골라 주세요. 고르면 그 사람의 점수만 보게 돼요.</p>
+  <div class="field"><input id="pkQ" type="search" placeholder="이름·초성 검색 (예: ㄱㅁㅈ)" autocomplete="off" aria-label="이름 검색"></div>
+  <div class="row" style="margin-top:8px"><div class="field"><select id="pkU" aria-label="중대"><option value="">모든 중대</option>${S.units.map(u=>`<option value="${esc(u.id)}"${u.id===pk.unit?' selected':''}>${esc(u.name)}</option>`).join('')}</select></div></div>
+  <div class="chips" id="pkP" style="margin-top:8px"></div>
+  <div class="list" id="pkL" style="margin-top:10px"></div>`;
+ $('pkQ').oninput=()=>{pk.q=$('pkQ').value.trim();fillPicker()};
+ $('pkU').onchange=()=>{pk.unit=$('pkU').value;pk.plt='';fillPicker()};
+ $('pkP').onclick=e=>{const b=e.target.closest('[data-pkp]');if(!b)return;pk.plt=pk.plt===b.dataset.pkp?'':b.dataset.pkp;fillPicker()};
+ $('pkL').onclick=async e=>{const b=e.target.closest('[data-pkid]');if(!b||b.disabled)return;const p=pById(b.dataset.pkid);
+  try{await run(sb.from('members').update({person_id:p.id,unit_id:p.unit_id}).eq('user_id',uid));$('dlg').close();toast(`${p.rank} ${jo(p.name,'과','와')} 연결했어요`);await load()}catch(err){fail(err)}};
+ fillPicker();$('dlg').showModal();setTimeout(()=>$('pkQ').focus(),50)}
+function fillPicker(){const taken=takenSet(pk.uid),m=S.members.find(x=>x.user_id===pk.uid);
+ const base=S.people.filter(x=>x.active!==false&&(!pk.unit||x.unit_id===pk.unit));
+ $('pkP').innerHTML=plts(base).map(x=>`<button type="button" class="chip${x===pk.plt?' on':''}" data-pkp="${esc(x)}">${esc(x)}</button>`).join('');
+ const ls=base.filter(x=>(!pk.plt||x.plt===pk.plt)&&nameMatch(x.name,pk.q)).sort((a,b)=>(a.name===(m&&m.display_name)?-1:0)-(b.name===(m&&m.display_name)?-1:0)||a.name.localeCompare(b.name,'ko'));
+ $('pkL').innerHTML=ls.slice(0,80).map(x=>{const t=taken.has(x.id),cur=m&&m.person_id===x.id;return `<button type="button" class="item" style="text-align:left;width:100%;cursor:${t?'default':'pointer'}" data-pkid="${esc(x.id)}"${t?' disabled':''}><span class="who"><b>${esc(x.rank)} ${esc(x.name)}${cur?' · 지금 연결됨':''}</b><div>${esc(unitName(x.unit_id))}${x.plt?' · '+esc(x.plt):''}${x.joined?' · 전입 '+esc(x.joined):''}${t?' · 다른 계정과 연결됨':''}</div></span>${t?'':'<span class="mini">고르기</span>'}</button>`}).join('')
+  +(ls.length>80?`<p class="mute">${ls.length}명 중 80명만 보여요. 이름으로 더 좁혀 주세요.</p>`:'')
+  ||`<div class="empty">${pk.q?'맞는 사람이 없어요. 초성이나 다른 중대로 찾아보세요.':'명단에 인원이 없어요. 인원 탭에서 먼저 넣어 주세요.'}</div>`}
 function openPerson(pid){dlgPid=pid;fillPerson();$('dlg').showModal()}
 function fillPerson(){
  if(!dlgPid)return;const p=pById(dlgPid);if(!p){$('dlg').close();return}
@@ -915,7 +941,7 @@ $('memberList').addEventListener('change',async e=>{const d=e.target.dataset,v=e
 function ask(title,text,ok,o={}){return new Promise(res=>{const d=$('cfm');$('cTitle').textContent=title;$('cText').textContent=text;$('cOk').textContent=ok;
  $('cOk').classList.toggle('danger',!!o.danger);$('cInF').hidden=!o.input;if(o.input){$('cInL').textContent=o.input;$('cIn').value='';$('cIn').placeholder=o.ph||''}
  const done=v=>{$('cOk').onclick=$('cNo').onclick=null;d.close();res(v&&o.input?{text:$('cIn').value.trim()}:v)};$('cOk').onclick=()=>done(true);$('cNo').onclick=()=>done(false);d.oncancel=e=>{e.preventDefault();done(false)};d.showModal()})}
-$('memberList').addEventListener('click',async e=>{const b=e.target.closest('[data-mact]');if(!b)return;const uid=b.dataset.uid,act=b.dataset.mact,m=S.members.find(x=>x.user_id===uid);if(!m)return;const nm=(m.rank?m.rank+' ':'')+(m.display_name||m.email);
+$('memberList').addEventListener('click',async e=>{const pkb=e.target.closest('button[data-mperson]');if(pkb){openPicker(pkb.dataset.mperson);return}const b=e.target.closest('[data-mact]');if(!b)return;const uid=b.dataset.uid,act=b.dataset.mact,m=S.members.find(x=>x.user_id===uid);if(!m)return;const nm=(m.rank?m.rank+' ':'')+(m.display_name||m.email);
  try{
   if(act==='approve'){const row=b.closest('.item'),g=a=>{const x=row.querySelector(`[${a}]`);return x?x.value:undefined};
    const upd={approved:true,blocked:false},role=g('data-mrole'),unit=g('data-munit'),pid=g('data-mperson'),plt=g('data-mplt');
